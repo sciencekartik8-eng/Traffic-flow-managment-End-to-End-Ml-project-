@@ -1,0 +1,5 @@
+check,status,evidence
+Exact 192 / 144 / 48 row counts,PASS,"Valid4=192, Clean=144, Dec8=48, 0 Dec16/19 rows"
+Clean-day predictions identical (A vs B),PASS,max |diff| = 0.00e+00
+Dec 8 metrics match Stage 2.7,PASS,max |diff| = 0.00e+00
+Policy B vs C identical on Valid_4_Days (192),PASS,max |diff| = 0.00e+00

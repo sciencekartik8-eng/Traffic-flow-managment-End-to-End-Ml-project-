@@ -50,6 +50,7 @@ data/external/*
 
 # Large dataset formats
 *.csv
+!reports/**/*.csv
 *.parquet
 *.h5
 *.hdf5
@@ -89,6 +90,14 @@ reports/figures/*
 htmlcov/
 .tox/
 .nox/
+
+# Credentials, environment variables, and local databases
+.env
+.env.*
+*.key
+*.pem
+*.db
+*.sqlite*
 
 # IDEs & System files
 .vscode/

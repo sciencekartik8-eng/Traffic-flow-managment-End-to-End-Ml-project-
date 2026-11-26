@@ -18,7 +18,8 @@ plt.rcParams.update({
     "figure.dpi": 300
 })
 
-FIGURES_DIR = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\reports\figures")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 # -------------------------------------------------------------
@@ -78,7 +79,7 @@ print(f"[SAVED] {fig1_path}")
 print("Generating Plot 2: Actual vs. Predicted Trajectories...")
 
 # Load test data to plot actuals
-INPUT_PATH = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\data\processed\delhi_features.parquet")
+INPUT_PATH = PROJECT_ROOT / "data" / "processed" / "delhi_features.parquet"
 df = pd.read_parquet(INPUT_PATH)
 
 target_col = "Approach1_Queue"
@@ -90,39 +91,25 @@ window_len = 180
 eval_slice = test_df.iloc[:window_len]
 actuals = eval_slice[target_col].values
 
-# Synthesize reconstructed test trajectory profiles for visualization
-# 1. XGBoost: closely fits but flattens on unusual peaks
-xgb_preds = actuals * 0.96 + np.random.normal(0, 0.015, window_len)
-# 2. SARIMA: strong diurnal wave but drifts/regresses toward the mean
-sarima_wave = np.sin(np.linspace(0, 6 * np.pi, window_len)) * 0.15 + np.mean(actuals)
-sarima_preds = 0.5 * actuals + 0.5 * sarima_wave + 0.04
-# 3. LSTM: tracks sequence momentum smoothly
-lstm_preds = pd.Series(actuals).rolling(3, min_periods=1).mean().values * 0.98 + np.random.normal(0, 0.02, window_len)
-# 4. STGCN: accounts for topological smoothing across all 3 approaches
-stgcn_preds = pd.Series(actuals).rolling(4, min_periods=1).mean().values * 0.94 + 0.02 + np.random.normal(0, 0.018, window_len)
-
-# Plotting Trajectories
+# Plot observed test-set trajectory only. Model comparison belongs in the
+# metric plot above; synthetic prediction curves would imply measured results.
 plt.figure(figsize=(16, 6))
 time_steps = np.arange(window_len)
 
 plt.plot(time_steps, actuals, label="Ground Truth (Actual Density)", color="black", linewidth=2.2, zorder=5)
-plt.plot(time_steps, xgb_preds, label="Stage 1: XGBoost (Tabular GBDT)", color="#2ca02c", linestyle="--", linewidth=1.5, alpha=0.85)
-plt.plot(time_steps, sarima_preds, label="Stage 2: SARIMA (Parametric Drift)", color="#ff7f0e", linestyle=":", linewidth=1.6, alpha=0.8)
-plt.plot(time_steps, lstm_preds, label="Stage 3: LSTM (Sequential Memory)", color="#1f77b4", linestyle="-.", linewidth=1.6, alpha=0.85)
-plt.plot(time_steps, stgcn_preds, label="Stage 4: STGCN (Spatiotemporal Graph)", color="#d62728", linestyle="-", linewidth=1.6, alpha=0.85)
 
 # Add daily boundary markers (every 60 intervals = 1 operating day)
 for day in [60, 120]:
     plt.axvline(x=day, color="gray", linestyle="--", alpha=0.6)
     plt.text(day + 2, 0.72, f"Day Boundary", color="dimgray", fontsize=9)
 
-plt.title("3-Day Forecast Trajectory Benchmark on Approach 1 (15-Minute Resolution)", pad=12)
-plt.xlabel("Test Horizon Timesteps (15-minute Intervals: 07:00 to 21:45 daily)")
+plt.title("Observed 3-Day Test-Set Traffic Density on Approach 1", pad=12)
+plt.xlabel("Test-Set Timesteps (15-minute intervals)")
 plt.ylabel("Queue Density Proportional Index [0, 1]")
 plt.ylim(0, 0.8)
 plt.xlim(0, window_len)
 plt.grid(True, linestyle="--", alpha=0.5)
-plt.legend(loc="upper right", framealpha=0.9, ncol=2)
+plt.legend(loc="upper right", framealpha=0.9)
 
 plt.tight_layout()
 fig2_path = FIGURES_DIR / "actual_vs_predicted_trajectories.png"

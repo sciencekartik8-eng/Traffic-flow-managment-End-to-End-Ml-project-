@@ -15,7 +15,8 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-DEFAULT_CHECKPOINT_PATH = Path(r"checkpoints/traffic_service_bundle.joblib")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CHECKPOINT_PATH = PROJECT_ROOT / "checkpoints" / "traffic_service_bundle.joblib"
 
 
 @dataclass

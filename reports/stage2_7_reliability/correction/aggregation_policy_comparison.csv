@@ -1,0 +1,4 @@
+policy,usable_15m_bins_of_360,complete_test_rows_of_288,dec16_0900_App1_Queue,dec19_1015_App2_Queue,saved_model_compatibility
+A_Original_Full_Bin,360,288,0.399836,0.540838,"Compatible (360/360 bins, 288/288 test rows; includes frozen constants)"
+B_Majority_Valid_450,263,199,0.395862,0.544981,Compatible on 199/288 rows (excludes frozen tails; partial 09:00 Dec 16 & 10:15 Dec 19 kept)
+C_Strict_Complete_Bin,261,197,,,Compatible on 197/288 rows (drops partial Dec 16 09:00 & Dec 19 10:15 bins)

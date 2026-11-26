@@ -1,0 +1,41 @@
+date,file,split,raw_rows,max_run_len,max_run_duration_min,n_channels_ge_15m_run,max_sync_channels,sync_start_time,interim_rows,interim_zero_diff_15m,canonical_rows,classification
+2020-09-12,Sep12.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-13,Sep13.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-14,Sep14.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-15,Sep15.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-16,Sep16.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-17,Sep17.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-18,Sep18.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-19,Sep19.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-20,Sep20.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-22,Sep22.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-23,Sep23.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-26,Sep26.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-29,Sep29.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-09-30,Sep30.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-01,Oct1.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-02,Oct2.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-03,Oct3.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-04,Oct4.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-05,Oct5.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-06,Oct6.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-07,Oct7.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-08,Oct8.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-09,Oct9.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-10-10,Oct10.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-16,Nov16.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-17,Nov17.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-18,Nov18.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-22,Nov22.csv,train,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-23,Nov23.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-24,Nov24.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-25,Nov25.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-26,Nov26.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-27,Nov27.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-11-28,Nov28.csv,val,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-12-08,Dec8.csv,test,54001,54001,900.0,2,2,2020-12-08 07:00:00,60,0,48,Suspected channel-specific freeze
+2020-12-15,Dec15.csv,test,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-12-16,Dec16.csv,test,54001,46241,770.67,12,12,2020-12-16 09:09:20,60,50,48,Confirmed synchronized freeze
+2020-12-17,Dec17.csv,test,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-12-18,Dec18.csv,test,54001,2,0.02,0,0,,60,0,48,Normal repeated values
+2020-12-19,Dec19.csv,test,54001,42032,700.52,4,4,2020-12-19 10:19:29,60,0,48,Suspected channel-specific freeze

@@ -1,0 +1,5 @@
+check,status,evidence
+Saved Exp B predictions match reconstructed model,PASS,max |diff| = 0.00e+00
+Feature count == 28 (Approach 1 + Approach 2),PASS,len(feat_cols) = 28
+Test rows per horizon == 288,PASS,"counts = [288, 288, 288, 288]"
+Density bands partition all 288 test rows per horizon,PASS,all sum to 288: True

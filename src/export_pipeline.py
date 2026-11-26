@@ -4,8 +4,9 @@ import pandas as pd
 from pathlib import Path
 import xgboost as xgb
 
-CHECKPOINT_DIR = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\checkpoints")
-DATA_PATH = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\data\processed\delhi_features.parquet")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints"
+DATA_PATH = PROJECT_ROOT / "data" / "processed" / "delhi_features.parquet"
 CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 
 df = pd.read_parquet(DATA_PATH)
