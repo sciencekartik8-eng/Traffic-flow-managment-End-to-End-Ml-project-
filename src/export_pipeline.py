@@ -1,54 +1,131 @@
-import joblib
-import numpy as np
-import pandas as pd
+"""
+Export the validated, leakage-free production model bundle for TrafficIntelligenceService.
+
+Trains strictly on canonical Train + Validation splits (`1,632` rows, 28
+Approach 1 + Approach 2 historical features) and saves production artifacts into
+`artifacts/production/` (explicitly separated from evaluation outputs in
+`results/` and without overwriting preserved legacy files in `checkpoints/`).
+"""
+
+import argparse
+import json
 from pathlib import Path
-import xgboost as xgb
+import joblib
+import pandas as pd
+
+from src.benchmark_baselines import HORIZONS, build_estimator
+from src.stage2_5_ablation import get_ablation_feature_sets
+from src.utils import load_config
+from src.utils.run_logger import RunLogger
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints"
-DATA_PATH = PROJECT_ROOT / "data" / "processed" / "delhi_features.parquet"
-CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
 
-df = pd.read_parquet(DATA_PATH)
-target_col = "Approach1_Queue"
 
-# Generate 4-step horizons (15m, 30m, 45m, 60m)
-for h in range(1, 5):
-    df[f"target_h{h}"] = df[target_col].shift(-h)
+def export_production_bundle(config_path: Path = DEFAULT_CONFIG_PATH) -> Path:
+    """Train production XGBoost (Exp B) on Train+Val and save to artifacts/production/."""
+    cfg = load_config(str(config_path))
+    data_cfg = cfg["data"]
+    art_cfg = cfg["artifacts"]
+    prod_cfg = cfg["models"]["production_service"]
 
-df = df.dropna()
-target_cols = [f"target_h{h}" for h in range(1, 5)]
-feature_cols = [c for c in df.columns if not c.startswith("target_h") and c != target_col]
+    proc_dir = PROJECT_ROOT / data_cfg.get("reproduced_processed_dir", data_cfg["processed_dir"])
+    if not (proc_dir / data_cfg["train_filename"]).exists():
+        proc_dir = PROJECT_ROOT / data_cfg["processed_dir"]
 
-X = df[feature_cols]
-Y = df[target_cols]
+    prod_dir = PROJECT_ROOT / art_cfg["production_dir"]
+    prod_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = prod_dir / art_cfg["production_bundle_filename"]
+    manifest_path = prod_dir / "production_manifest.json"
 
-print("Training production Multi-Horizon XGBoost model...")
-models = {}
-for h_idx, col in enumerate(target_cols):
-    model = xgb.XGBRegressor(
-        n_estimators=100,
-        learning_rate=0.1,
-        max_depth=5,
-        random_state=42,
-        n_jobs=-1
+    logger = RunLogger(
+        config=cfg,
+        config_path=config_path,
+        project_root=PROJECT_ROOT,
+        run_prefix="prod_export",
     )
-    model.fit(X, Y[col])
-    models[f"h{h_idx + 1}"] = model
 
-# Package pipeline bundle
-bundle = {
-    "models": models,
-    "feature_cols": feature_cols,
-    "horizons": [15, 30, 45, 60],
-    "target_col": target_col,
-    "congestion_thresholds": {
-        "free_flow": 0.20,
-        "moderate": 0.45,
-        "congested": 0.65
-    }
-}
+    try:
+        train_path = proc_dir / data_cfg["train_filename"]
+        val_path = proc_dir / data_cfg["val_filename"]
+        train_df = pd.read_parquet(train_path)
+        val_df = pd.read_parquet(val_path)
+        train_val_df = pd.concat([train_df, val_df]).sort_index()
 
-artifact_path = CHECKPOINT_DIR / "traffic_service_bundle.joblib"
-joblib.dump(bundle, artifact_path)
-print(f"[SUCCESS] Packaged service bundle saved to: {artifact_path}")
+        logger.log_data_and_split(
+            data_paths={"train": train_path, "val": val_path, "production_dir": prod_dir},
+            split_info={
+                "train_rows": len(train_df),
+                "val_rows": len(val_df),
+                "train_val_rows": len(train_val_df),
+                "date_range": f"{train_val_df.index.min()} .. {train_val_df.index.max()}",
+                "test_used_in_training": False,
+            },
+        )
+
+        feature_cols = get_ablation_feature_sets()["Exp_B_App1_App2"]
+        X_train_val = train_val_df[feature_cols]
+
+        best_params = {
+            "n_estimators": int(prod_cfg["n_estimators"]),
+            "max_depth": int(prod_cfg["max_depth"]),
+            "learning_rate": float(prod_cfg["learning_rate"]),
+            "subsample": float(prod_cfg["subsample"]),
+        }
+
+        logger.log_info(
+            "export",
+            f"Training production {prod_cfg['model_name']} ({len(feature_cols)} features) on {len(train_val_df)} Train+Val rows.",
+        )
+
+        models = {}
+        for h_idx, col in enumerate(HORIZONS, start=1):
+            est = build_estimator("XGBoost", best_params)
+            est.fit(X_train_val, train_val_df[col])
+            models[f"h{h_idx}"] = est
+
+        bundle = {
+            "models": models,
+            "feature_cols": feature_cols,
+            "horizons": [15, 30, 45, 60],
+            "target_col": cfg["schema"]["target_col"],
+            "model_name": prod_cfg["model_name"],
+            "run_id": logger.run_id,
+            "congestion_thresholds": dict(prod_cfg["congestion_thresholds"]),
+        }
+        joblib.dump(bundle, bundle_path)
+        logger.register_artifact("production_bundle", bundle_path)
+
+        manifest = {
+            "run_id": logger.run_id,
+            "model_name": prod_cfg["model_name"],
+            "hyperparameters": best_params,
+            "n_features": len(feature_cols),
+            "feature_cols": feature_cols,
+            "training_rows": len(train_val_df),
+            "training_date_range": f"{train_val_df.index.min()} .. {train_val_df.index.max()}",
+            "test_excluded": True,
+            "bundle_path": bundle_path.relative_to(PROJECT_ROOT).as_posix(),
+            "config_path": config_path.resolve().relative_to(PROJECT_ROOT).as_posix(),
+        }
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=2)
+        logger.register_artifact("production_manifest", manifest_path)
+        logger.finalize(status="completed")
+        print(f"[SUCCESS] Production bundle saved to: {bundle_path}")
+        return bundle_path
+    except Exception as exc:
+        logger.log_error("export", exc, model=prod_cfg.get("model_name"))
+        logger.finalize(status="failed")
+        raise
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Export leakage-free production model bundle.")
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG_PATH)
+    args = parser.parse_args()
+    export_production_bundle(config_path=args.config)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,11 +2,9 @@ import os
 from pathlib import Path
 import pandas as pd
 
-# Point to your external dataset path
-DATA_DIR = Path(
-    r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow"
-    r" project\data\external\DelhiTrafficDensityDataset"
-)
+# Point to the external dataset path relative to project root
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data" / "external" / "DelhiTrafficDensityDataset"
 
 # 1. List directory contents
 print(f"Checking directory: {DATA_DIR}")

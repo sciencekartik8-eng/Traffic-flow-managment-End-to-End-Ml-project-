@@ -181,9 +181,10 @@ def train_and_evaluate_graph_model(
     weight_decay: float = 1e-3,
     patience: int = 20,
     batch_size: int = 64,
+    seed: int = 42,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Train on Train, select best checkpoint by Val MAE, evaluate on Test."""
-    set_seed(42)
+    set_seed(seed)
     model = SpatialGCNGRU(adj_norm=adj_norm)
     n_params = sum(p.numel() for p in model.parameters())
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)

@@ -136,11 +136,14 @@ def get_ablation_feature_sets() -> Dict[str, List[str]]:
     return {"Exp_A_Approach1": exp_a, "Exp_B_App1_App2": exp_b, "Exp_C_All_Apps": exp_c}
 
 
-def run_ablation_and_sensitivity(results_dir: Path = RESULTS_DIR) -> None:
+def run_ablation_and_sensitivity(
+    results_dir: Path = RESULTS_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+) -> None:
     """Run Spatial Feature Ablation (A, B, C) and Dec 16 Test Sensitivity Analysis."""
-    train_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_train.parquet")
-    val_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_val.parquet")
-    test_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_test.parquet")
+    train_df = pd.read_parquet(processed_dir / "delhi_forecasting_train.parquet")
+    val_df = pd.read_parquet(processed_dir / "delhi_forecasting_val.parquet")
+    test_df = pd.read_parquet(processed_dir / "delhi_forecasting_test.parquet")
 
     train_val_df = pd.concat([train_df, val_df]).sort_index()
     xgb_configs = get_candidate_configs()["XGBoost"]

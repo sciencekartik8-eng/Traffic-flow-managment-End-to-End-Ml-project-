@@ -1,0 +1,2 @@
+2026-12-14 01:13:58 | INFO     | Loaded pre-trained production bundle (no startup training). | bundle_path=artifacts/production/traffic_service_bundle.joblib | model_name=XGBoost_Exp_B_App1_App2 | run_id=prod_export_20261214_003651_deb0e9
+2026-12-14 01:13:58 | INFO     | Loaded canonical holdout observation dataset. | dataset_path=data/processed/reproduced/delhi_forecasting_test.parquet | rows=288

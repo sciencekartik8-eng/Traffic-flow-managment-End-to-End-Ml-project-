@@ -2,10 +2,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA_DIR = Path(
-    r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow"
-    r" project\data\external\DelhiTrafficDensityDataset"
-)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data" / "external" / "DelhiTrafficDensityDataset"
 csv_files = sorted(list(DATA_DIR.glob("**/*.csv")))
 first_file = csv_files[0]
 

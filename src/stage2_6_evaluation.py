@@ -78,14 +78,17 @@ def evaluate_predictions_by_subset(
     return pd.DataFrame(rows)
 
 
-def generate_ablation_predictions() -> pd.DataFrame:
+def generate_ablation_predictions(
+    ablation_results_dir: Path = STAGE2_5_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+) -> pd.DataFrame:
     """Reproduce exact Stage 2.5 refitted XGBoost predictions for Exp A, B, and C."""
-    train_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_train.parquet")
-    val_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_val.parquet")
-    test_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_test.parquet")
+    train_df = pd.read_parquet(processed_dir / "delhi_forecasting_train.parquet")
+    val_df = pd.read_parquet(processed_dir / "delhi_forecasting_val.parquet")
+    test_df = pd.read_parquet(processed_dir / "delhi_forecasting_test.parquet")
     train_val_df = pd.concat([train_df, val_df]).sort_index()
 
-    ab_df = pd.read_csv(STAGE2_5_DIR / "spatial_ablation_results.csv")
+    ab_df = pd.read_csv(ablation_results_dir / "spatial_ablation_results.csv")
     feature_sets = get_ablation_feature_sets()
 
     records: List[pd.DataFrame] = []
@@ -112,9 +115,14 @@ def generate_ablation_predictions() -> pd.DataFrame:
     return pd.concat(records, ignore_index=True)
 
 
-def main(out_dir: Path = OUT_DIR) -> None:
+def main(
+    out_dir: Path = OUT_DIR,
+    stage2_dir: Path = STAGE2_DIR,
+    stage2_5_dir: Path = STAGE2_5_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    test_df = pd.read_parquet(PROCESSED_DIR / "delhi_forecasting_test.parquet")
+    test_df = pd.read_parquet(processed_dir / "delhi_forecasting_test.parquet")
     subsets = build_test_subsets(test_df)
 
     # Save subset manifest
@@ -125,7 +133,7 @@ def main(out_dir: Path = OUT_DIR) -> None:
     pd.DataFrame(manifest_rows).to_csv(out_dir / "test_subsets.csv", index=False)
 
     # Part B: Existing Stage 2 predictions
-    stage2_preds = pd.read_parquet(STAGE2_DIR / "predictions.parquet")
+    stage2_preds = pd.read_parquet(stage2_dir / "predictions.parquet")
     s2_metrics = evaluate_predictions_by_subset(stage2_preds, subsets, group_col="model")
     s2_metrics.to_csv(out_dir / "stage2_subset_metrics.csv", index=False)
 
@@ -137,7 +145,7 @@ def main(out_dir: Path = OUT_DIR) -> None:
     s2_mean.to_csv(out_dir / "stage2_subset_summary.csv", index=False)
 
     # Part C: Stage 2.5 ablation predictions
-    ab_preds = generate_ablation_predictions()
+    ab_preds = generate_ablation_predictions(ablation_results_dir=stage2_5_dir, processed_dir=processed_dir)
     ab_preds.to_parquet(out_dir / "ablation_predictions.parquet", index=False)
     ab_metrics = evaluate_predictions_by_subset(ab_preds, subsets, group_col="experiment")
     ab_metrics.to_csv(out_dir / "ablation_subset_metrics.csv", index=False)

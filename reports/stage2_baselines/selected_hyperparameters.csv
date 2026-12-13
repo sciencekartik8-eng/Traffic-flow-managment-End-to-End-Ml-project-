@@ -5,7 +5,7 @@ target_h1,15,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples
 target_h1,15,XGBoost,"{'n_estimators': 150, 'max_depth': 4, 'learning_rate': 0.05, 'subsample': 0.8}",0.03451480742201635
 target_h2,30,Persistence,{},0.045806553221450615
 target_h2,30,Ridge,{'alpha': 1.0},0.04551598502492831
-target_h2,30,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples_split': 2}",0.044004389035214066
+target_h2,30,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples_split': 2}",0.04400438903521408
 target_h2,30,XGBoost,"{'n_estimators': 150, 'max_depth': 4, 'learning_rate': 0.05, 'subsample': 0.8}",0.04120093962329842
 target_h3,45,Persistence,{},0.061899809137731486
 target_h3,45,Ridge,{'alpha': 0.1},0.05867754792723802
@@ -13,5 +13,5 @@ target_h3,45,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples
 target_h3,45,XGBoost,"{'n_estimators': 150, 'max_depth': 4, 'learning_rate': 0.05, 'subsample': 0.8}",0.04927908596829947
 target_h4,60,Persistence,{},0.07547220631944446
 target_h4,60,Ridge,{'alpha': 0.1},0.0706914650519422
-target_h4,60,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples_split': 2}",0.05542320504066353
+target_h4,60,RandomForest,"{'n_estimators': 200, 'max_depth': None, 'min_samples_split': 2}",0.05542320504066354
 target_h4,60,XGBoost,"{'n_estimators': 200, 'max_depth': 5, 'learning_rate': 0.05, 'subsample': 0.8}",0.05498369416942435

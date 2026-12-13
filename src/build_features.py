@@ -1,10 +1,19 @@
+"""
+LEGACY PROTOTYPE FEATURE SCRIPT (DEPRECATED).
+
+WARNING: This script retains raw camera columns (QueueDensity1-6, StopDensity1-6)
+and performs positional .shift() across nonconsecutive days and overnight gaps.
+Use `src/build_forecasting_dataset.py` for the canonical leakage-free dataset.
+"""
+
 import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# Paths
-INPUT_PATH = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\data\interim\delhi_15min_density.parquet")
-OUTPUT_PATH = Path(r"C:\Users\KARTIK\OneDrive\Desktop\Master folder\Traffic flow project\data\processed\delhi_features.parquet")
+# Paths (relative to project root)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+INPUT_PATH = PROJECT_ROOT / "data" / "interim" / "delhi_15min_density.parquet"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "delhi_features.parquet"
 
 print("Loading interim data...")
 df = pd.read_parquet(INPUT_PATH)

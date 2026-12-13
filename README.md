@@ -86,15 +86,15 @@ On the 34 clean Train+Validation days (`2020-09-12` to `2020-11-28`), paired cam
 
 ## D. Data Preprocessing and Forecasting Dataset Construction
 
-Implemented in `ingest_delhi.py` and `src/build_forecasting_dataset.py`:
-1. **15-Minute Aggregation:** Raw 1-second `EpochTime` timestamps are converted to `Asia/Kolkata` local time, resampled into 15-minute means, and filtered to the `07:00`–`21:45` daily window (`40 days × 60 intervals = 2,400` rows in `data/interim/delhi_15min_density.parquet`).
+Implemented in `scripts/ingest_delhi.py` and `src/build_forecasting_dataset.py` (orchestrated via `configs/config.yaml`):
+1. **15-Minute Aggregation:** Raw 1-second `EpochTime` timestamps from the `40` CSVs in `data/external/DelhiTrafficDensityDataset/` are converted to `Asia/Kolkata` local time, resampled into 15-minute means, and filtered to the `07:00`–`21:45` daily window (`40 days × 60 intervals = 2,400` rows saved to `data/interim/reproduced/delhi_15min_density.parquet`).
 2. **Continuous Calendar Grid (No Imputation):** Before computing lags or targets, the data is reindexed onto a gapless 15-minute calendar grid (`pd.date_range(..., freq="15min")`). Overnight intervals (`22:00`–`06:45`) and missing calendar days remain `NaN`. **No forward-fill, backward-fill, or zero-fill is used.**
 3. **Exact Timestamp-Aligned Features (38 Features):**
    - **Historical Lags (`30` features):** `lag0` (`t`), `lag1` (`t-15m`), `lag2` (`t-30m`), `lag3` (`t-45m`), and `lag4` (`t-60m`) for all 6 approach series (`Approach{1,2,3}_{Queue,Stop}`). Raw camera columns (`QueueDensity1–6`, `StopDensity1–6`) are excluded.
    - **Strictly-Past Rolling Statistics (`4` features):** Rolling mean and standard deviation of `Approach1_Queue` over `4`-step (`1h`) and `8`-step (`2h`) windows computed on `.shift(1)` with `min_periods=window`, strictly excluding `t`.
    - **Cyclical Calendar Encodings (`4` features):** `time_sin`, `time_cos` (period `1440` min) and `day_sin`, `day_cos` (period `7` days).
 4. **Multi-Horizon Targets (`4` targets):** `target_h1` (`t+15m`), `target_h2` (`t+30m`), `target_h3` (`t+45m`), and `target_h4` (`t+60m`) of `Approach1_Queue`.
-5. **Boundary Trimming:** Dropping rows with incomplete windows (`07:00`–`08:45`) or incomplete horizons (`21:00`–`21:45`) leaves **`48` valid rows per day** (`09:00`–`20:45`), yielding **`1,920` rows × `42` columns** (`38` features + `4` targets) in `data/processed/delhi_forecasting_dataset.parquet` with zero nulls.
+5. **Boundary Trimming:** Dropping rows with incomplete windows (`07:00`–`08:45`) or incomplete horizons (`21:00`–`21:45`) leaves **`48` valid rows per day** (`09:00`–`20:45`), yielding **`1,920` rows × `42` columns** (`38` features + `4` targets) in `data/processed/reproduced/delhi_forecasting_dataset.parquet` with zero nulls.
 
 ![Forecasting Pipeline](reports/academic_summary/figures/03_forecasting_pipeline.png)
 
@@ -102,17 +102,20 @@ Implemented in `ingest_delhi.py` and `src/build_forecasting_dataset.py`:
 
 ---
 
-## E. Data Leakage Correction
+## E. Data Leakage Audit and Correction
 
-During an early audit of the original prototype (`src/models/train_baselines.ipynb`), we discovered why unregularized `LinearRegression` reported `0.0000` MAE and RMSE:
-- **The Original Problem:** The prototype predicted `Approach1_Queue(t)` at the **same** timestamp `t` (0-step nowcasting) while retaining `QueueDensity1(t)` and `QueueDensity2(t)` in `X`. Because `Approach1_Queue(t) = 0.5 * QueueDensity1(t) + 0.5 * QueueDensity2(t)`, OLS recovered the exact algebraic identity (`w1 = 0.5, w2 = 0.5`), and `Ridge` (`0.0085` MAE) merely masked this leakage via $L_2$ shrinkage.
-- **How We Corrected It:**
-  1. Replaced the contemporaneous target with genuine future targets (`t+15m`, `t+30m`, `t+45m`, `t+60m`).
-  2. Removed all raw camera columns and restricted all inputs to information available at or before forecast origin `t`.
-  3. Enforced exact calendar-time lag alignment without crossing overnight or missing-day gaps.
-  4. Applied strict day-grouped chronological splitting.
+During auditing of the repository's legacy prototypes and notebooks, we identified and eliminated five sources of test-period leakage, misalignment, and hard-coded reporting:
+1. **0-step contemporaneous target leakage (`src/models/train_baselines.ipynb`):** The initial notebook predicted `Approach1_Queue(t)` at time `t` while retaining `QueueDensity1(t)` and `QueueDensity2(t)` in `X`. Because `Approach1_Queue(t) = 0.5 * QueueDensity1(t) + 0.5 * QueueDensity2(t)`, OLS recovered the exact algebraic identity (`0.0000` MAE/RMSE) and `Ridge` (`0.0085` MAE) masked it via $L_2$ shrinkage.
+2. **Positional shifts & raw camera leakage (`src/build_features.py`, `src/evaluate_multihorizon.ipynb`, `src/export_pipeline.py`):** `delhi_features.parquet` applied positional `.shift()` across nonconsecutive days (crossing overnight and multi-day gaps) and kept raw camera channels `QueueDensity1–6(t)` and `StopDensity1–6(t)` in `X`. Furthermore, `src/export_pipeline.py` originally trained on all rows of `delhi_features.parquet` (including the test period).
+3. **Full-dataset scaling and graph correlation leakage (`src/models/train_lstm.py`, `src/models/build_graph.ipynb`, `src/models/train_stgcn.ipynb`):** Legacy neural scripts fit `MinMaxScaler()` and computed spatial Pearson correlation matrices across the entire dataset **before** splitting train and test, used a 70/30 row split instead of the day-grouped chronological split, and evaluated 1-step (`15m`) scaled targets rather than all 4 horizons (`15–60m`) on the `[0, 1]` scale.
+4. **Open-loop multi-day SARIMA horizon mismatch (`src/models/train_sarima.py`):** The original script ran a single 702-step open-loop `.forecast()` from the end of training on `delhi_features.parquet` (`0.1429` MAE / `27.70%` WMAPE) rather than causal rolling 15–60 minute horizon evaluation.
+5. **Hard-coded and simulated metrics in visualizations (`src/visualize_results.py`, `src/evaluate_multihorizon.ipynb`, `app.py`):** Legacy plots and the Streamlit benchmark tab displayed hard-coded Stage 1–4 numbers (`stgcn_wmape`, `mae_vals`, etc.) rather than reading saved evaluation outputs.
 
-This correction eliminated artificial near-zero errors and established scientifically meaningful forecasting benchmarks.
+**How We Corrected All Five:**
+- Replaced all modeling inputs with the canonical continuous-grid dataset (`src/build_forecasting_dataset.py`) and 28/6/6 day-grouped chronological split (`src/split_forecasting_dataset.py`), saved to `data/processed/reproduced/`.
+- Rebuilt `src/models/train_lstm.py` (`TrafficMultiHorizonLSTM`, Train-only `StandardScaler`, Val-MAE early stopping, 4 horizons) and `src/models/train_sarima.py` (fitted strictly on Train+Val, causal rolling Kalman `.extend()` over Test origins), and added timestamped prediction saving to `src/stage2_9_temporal_ablation.py`.
+- Consolidated all 14 model configurations into `src/run_evaluation.py` with `src/utils/run_logger.py`, saving timestamped predictions (`results/evaluation/predictions.parquet`), derived metrics (`results/evaluation/metrics_summary.csv`, `metrics_by_horizon.csv`, `metrics_by_day.csv`), per-run logs/configs (`results/runs/<run_id>/`), and evaluation model checkpoints separated from production bundles (`artifacts/evaluation_models/` vs. `artifacts/production/`).
+- Rebuilt `src/visualize_results.py`, `notebooks/02_evaluate_multihorizon.ipynb`, `src/export_pipeline.py`, and `app.py` to use project-relative paths configured in `configs/config.yaml`, strictly leakage-free Train+Val models, and saved evaluation outputs with zero hard-coded or simulated numbers.
 
 ---
 
@@ -155,15 +158,34 @@ Raw 1s Delhi CSVs (40 Days, 12 Channels)
 
 ---
 
-## G. Machine Learning Models
+## G. Forecasting Models & Unified Benchmark
 
-Implemented in `src/benchmark_baselines.py` (separate model per horizon; tuned on Train → Val; refitted on Train + Val with Train+Val-only `StandardScaler` inside a `Pipeline` for Ridge):
-1. **Persistence Baseline:** Forecasts `Approach1_Queue(t + h) = Approach1_Queue(t)` (`lag0`). Provides the naive no-skill reference.
-2. **Ridge Regression:** $L_2$-regularized linear model with `StandardScaler` to test whether linear combinations of lags and time features capture multi-horizon dynamics.
-3. **Random Forest Regressor:** Bagged decision-tree ensemble capturing non-linear interactions without feature scaling.
-4. **XGBoost Regressor:** Gradient-boosted decision trees with shrinkage and subsampling.
+All forecasting models are evaluated via `python -m src.run_evaluation` on the **exact same `288`-row chronological holdout** (`2020-12-08` to `2020-12-19`, `target_h1..target_h4` of `Approach1_Queue` at `15`, `30`, `45`, and `60` minutes ahead):
 
-### Stage 2 Benchmark Results (Full 6-Day Test Set, 288 Rows, All 38 Features)
+1. **Baselines (`Persistence`, `MovingAverage_4`):** `Persistence` forecasts `Approach1_Queue(t)` (`lag0`). `MovingAverage_4` averages `[t-45m..t]` (`lag0..lag3`). *(Note: `SeasonalNaive_24h` is omitted because `Dec 08` and `Dec 15` lack a prior calendar day.)*
+2. **Statistical Time-Series (`SARIMA`):** `SARIMAX(2,0,1)(1,0,0,60)` implemented in `src/models/train_sarima.py`, fitted **strictly on Train+Val** (`2,040` interim observations) and evaluated via causal rolling Kalman state filtering (`.extend()`) at each Test forecast origin without refitting parameters on Test.
+3. **Tabular Machine Learning (`src/benchmark_baselines.py` & `src/stage2_5_ablation.py`):** `Ridge` (`StandardScaler` + `Ridge`), `RandomForest`, and `XGBoost` (`38` features across all 3 approaches), plus spatial ablations `XGBoost_Exp_A_App1` (`18` features) and `XGBoost_Exp_B_App1_App2` (`28` features). All tune hyperparameters strictly on `Train -> Val` and refit on `Train + Val` (`1,632` rows).
+
+### Verified Unified Comparison (Reproduced Run `eval_20261214_002821_b3e854` — Full 6-Day Test Set, 288 Rows, Mean Across 4 Horizons)
+
+| Model | Family | Seeds | Full Test MAE | Full Test RMSE | Full Test WMAPE (%) | Full Test sMAPE (%) | Clean Days (`144`) MAE |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`XGBoost_Exp_B_App1_App2`** | GBDT (Ablation) | 1 | **0.0308** | **0.0410** | **5.38** | **5.90** | **0.0299** |
+| `XGBoost_Exp_A_App1` | GBDT (Ablation) | 1 | 0.0314 | 0.0423 | 5.49 | 5.98 | 0.0315 |
+| `XGBoost` (All 3 Apps) | GBDT (Stage 2) | 1 | 0.0328 | 0.0427 | 5.74 | 6.30 | 0.0308 |
+| `RandomForest` | Tree Ensemble | 1 | 0.0357 | 0.0464 | 6.25 | 6.96 | 0.0320 |
+| `SARIMA` (Causal Rolling) | Statistical | 1 | 0.0394 | 0.0540 | 6.90 | 7.47 | 0.0415 |
+| `Persistence` (`lag0`) | Baseline | 1 | 0.0464 | 0.0702 | 8.12 | 8.91 | 0.0526 |
+| `GRU_Only_3Node` | Recurrent NN | 3 | 0.0533 ± 0.0042 | 0.0698 ± 0.0031 | 9.33 ± 0.73 | 10.04 ± 0.81 | 0.0469 ± 0.0011 |
+| `Ridge` | Linear ML | 1 | 0.0538 | 0.0742 | 9.40 | 10.05 | 0.0483 |
+| `GRU_Only_6Node` | Recurrent NN | 3 | 0.0548 ± 0.0049 | 0.0710 ± 0.0058 | 9.58 ± 0.86 | 10.15 ± 0.80 | 0.0434 ± 0.0024 |
+| `LSTM_6Node` | Recurrent NN | 3 | 0.0550 ± 0.0021 | 0.0710 ± 0.0011 | 9.62 ± 0.36 | 10.14 ± 0.43 | **0.0431 ± 0.0008** |
+| `LSTM_3Node` | Recurrent NN | 3 | 0.0582 ± 0.0027 | 0.0737 ± 0.0026 | 10.18 ± 0.47 | 10.91 ± 0.47 | 0.0497 ± 0.0010 |
+| `GCN_GRU_6Node` | Graph RNN | 3 | 0.0597 ± 0.0021 | 0.0778 ± 0.0011 | 10.45 ± 0.36 | 11.00 ± 0.35 | 0.0552 ± 0.0029 |
+| `GCN_GRU_3Node` | Graph RNN | 3 | 0.0613 ± 0.0021 | 0.0792 ± 0.0008 | 10.72 ± 0.36 | 11.50 ± 0.41 | 0.0568 ± 0.0055 |
+| `MovingAverage_4` | Baseline | 1 | 0.0670 | 0.0927 | 11.71 | 12.66 | 0.0748 |
+
+### Stage 2 Benchmark Results by Horizon (Full 6-Day Test Set, 288 Rows, All 38 Features)
 
 | Model | Horizon | MAE | RMSE | WMAPE (%) | sMAPE (%) |
 |---|---|---:|---:|---:|---:|
@@ -171,47 +193,58 @@ Implemented in `src/benchmark_baselines.py` (separate model per horizon; tuned o
 | | 30m (`target_h2`) | 0.0386 | 0.0601 | 6.74 | 7.47 |
 | | 45m (`target_h3`) | 0.0528 | 0.0799 | 9.23 | 10.06 |
 | | 60m (`target_h4`) | 0.0669 | 0.0981 | 11.71 | 12.70 |
+| **SARIMA (Causal Rolling)** | 15m (`target_h1`) | 0.0258 | 0.0365 | 4.50 | 4.99 |
+| | 30m (`target_h2`) | 0.0339 | 0.0470 | 5.92 | 6.45 |
+| | 45m (`target_h3`) | 0.0442 | 0.0605 | 7.73 | 8.32 |
+| | 60m (`target_h4`) | 0.0539 | 0.0720 | 9.43 | 10.13 |
 | **Ridge** | 15m (`target_h1`) | 0.0309 | 0.0436 | 5.40 | 5.84 |
 | | 30m (`target_h2`) | 0.0462 | 0.0644 | 8.07 | 8.60 |
 | | 45m (`target_h3`) | 0.0626 | 0.0861 | 10.94 | 11.68 |
 | | 60m (`target_h4`) | 0.0754 | 0.1026 | 13.20 | 14.09 |
-| **Random Forest** | 15m (`target_h1`) | 0.0288 | 0.0375 | 5.03 | 5.74 |
-| | 30m (`target_h2`) | 0.0306 | 0.0407 | 5.35 | 5.97 |
-| | 45m (`target_h3`) | 0.0380 | 0.0489 | 6.65 | 7.36 |
-| | 60m (`target_h4`) | 0.0458 | 0.0592 | 8.01 | 8.84 |
-| **XGBoost (Best Stage 2)** | 15m (`target_h1`) | **0.0239** | **0.0330** | **4.18** | **4.68** |
+| **Random Forest** | 15m (`target_h1`) | 0.0287 | 0.0377 | 5.01 | 5.72 |
+| | 30m (`target_h2`) | 0.0311 | 0.0411 | 5.44 | 6.08 |
+| | 45m (`target_h3`) | 0.0376 | 0.0483 | 6.58 | 7.25 |
+| | 60m (`target_h4`) | 0.0455 | 0.0587 | 7.96 | 8.78 |
+| **XGBoost (Stage 2, 38 feats)** | 15m (`target_h1`) | **0.0239** | **0.0330** | **4.18** | **4.68** |
 | | 30m (`target_h2`) | **0.0276** | **0.0365** | **4.82** | **5.26** |
 | | 45m (`target_h3`) | **0.0367** | **0.0467** | **6.42** | **7.06** |
 | | 60m (`target_h4`) | **0.0430** | **0.0545** | **7.54** | **8.20** |
 
-**XGBoost** is the strongest model across every horizon, with mean Test MAE `0.0328` (vs. `0.0358` Random Forest, `0.0464` Persistence, `0.0538` Ridge).
+**Key Takeaway:** `XGBoost_Exp_B_App1_App2` (`0.0308` mean MAE) and `XGBoost` (`0.0328`) are strongest overall, while causal rolling `SARIMA` (`0.0394` mean MAE) outperforms `Persistence` (`0.0464`), `Ridge` (`0.0538`), and all neural architectures.
 
-![Model Comparison](reports/academic_summary/figures/07_model_comparison.png)
-![Horizon Error Comparison](reports/academic_summary/figures/06_horizon_error_comparison.png)
+![Model Comparison](results/figures/model_comparison_mae.png)
+![Horizon Error Comparison](results/figures/multi_horizon_degradation.png)
+![Stage Comparison Metrics](results/figures/stage_comparison_metrics.png)
 
 ---
 
 ## H. Deep Learning Experiments
 
-Implemented in `src/stage2_8_spatial_models.py` and `src/stage2_9_temporal_ablation.py` (trained on Train with `L1Loss`, `AdamW`, Train-only `StandardScaler`, and Val-MAE early stopping):
+Implemented in `src/models/train_lstm.py`, `src/stage2_8_spatial_models.py`, and `src/stage2_9_temporal_ablation.py` (all trained on `Train` [`1,344` rows] with `L1Loss`, `AdamW`, Train-only `StandardScaler`, and `Val`-MAE early stopping across 3 fixed random seeds `[42, 100, 2024]`):
 
-1. **GRU-Only (`TemporalOnlyGRU`):** A Gated Recurrent Unit (GRU) processes `T = 5` consecutive historical 15-minute steps (`[t-60m..t]`) across either `3` approach nodes (`8,068` parameters) or `6` camera nodes (`12,676` parameters) using a shared per-node projection (`2 → 16`) concatenated in node order into a `GRU(hidden=32)` plus 4 calendar features at origin `t`, predicting all 4 horizons jointly. Evaluated across 3 fixed random seeds (`42, 100, 2024`).
-2. **GCN-GRU (`SpatialGCNGRU`):** Adds a 1-layer Graph Convolutional Network ($\text{ReLU}(\hat{A} X_t W_g + b_g)$) before the GRU, using a symmetric normalized Pearson correlation adjacency matrix $\hat{A}$ estimated **strictly on Train data** (with self-loops `1.0` and negative edges clipped to `0.0`). Tested in **3-Node** (`8,068` params) and **6-Node** (`12,676` params) configurations.
+1. **LSTM (`TrafficMultiHorizonLSTM`):** Processes `T = 5` historical 15-minute steps (`[t-60m..t]`) across `3` approach nodes or `6` camera nodes via a shared per-node projection (`2 → 16`) concatenated into an `LSTM(hidden=32)` plus 4 calendar features at origin `t`, predicting all 4 horizons jointly.
+2. **GRU-Only (`TemporalOnlyGRU`):** Identical preprocessing, capacity, and training protocol with `GRU(hidden=32)`.
+3. **GCN-GRU (`SpatialGCNGRU`):** Adds a 1-layer Graph Convolutional Network ($\text{ReLU}(\hat{A} X_t W_g + b_g)$) before the GRU, using a symmetric normalized Pearson correlation adjacency matrix $\hat{A}$ estimated **strictly on Train data** (self-loops `1.0`, negative edges clipped to `0.0`).
 
-### Neural Network Comparison (Mean Across 4 Horizons)
+### Controlled 3-Seed Neural Network Comparison (Mean ± Std Across Seeds `[42, 100, 2024]`)
 
 | Model | Full Test (`288`) MAE | Clean Days (`144`) MAE | Full Test WMAPE (%) | Clean Days WMAPE (%) |
 |---|---:|---:|---:|---:|
-| **XGBoost (Stage 2.5 Exp B)** | **0.0308** | **0.0299** | **5.38** | **5.01** |
-| Persistence | 0.0464 | 0.0526 | 8.12 | 8.81 |
+| **XGBoost (`Exp_B_App1_App2`)** | **0.0308** | **0.0299** | **5.38** | **5.01** |
+| `SARIMA` (Causal Rolling) | 0.0394 | 0.0415 | 6.90 | 6.94 |
+| `Persistence` | 0.0464 | 0.0526 | 8.12 | 8.81 |
 | `GRU_Only_3Node` (3 seeds) | 0.0533 ± 0.0042 | 0.0469 ± 0.0011 | 9.33 ± 0.73 | 7.85 ± 0.18 |
-| `GRU_Only_6Node` (3 seeds) | 0.0548 ± 0.0049 | **0.0434 ± 0.0024** | 9.58 ± 0.86 | **7.26 ± 0.40** |
-| `GCN_GRU_6Node` (Stage 2.8) | 0.0579 | 0.0586 | 10.13 | 9.80 |
-| `GCN_GRU_3Node` (Stage 2.8) | 0.0618 | 0.0586 | 10.80 | 9.81 |
+| `GRU_Only_6Node` (3 seeds) | 0.0548 ± 0.0049 | 0.0434 ± 0.0024 | 9.58 ± 0.86 | 7.26 ± 0.40 |
+| `LSTM_6Node` (3 seeds) | 0.0550 ± 0.0021 | **0.0431 ± 0.0008** | 9.62 ± 0.36 | **7.22 ± 0.13** |
+| `LSTM_3Node` (3 seeds) | 0.0582 ± 0.0027 | 0.0497 ± 0.0010 | 10.18 ± 0.47 | 8.32 ± 0.17 |
+| `GCN_GRU_6Node` (3 seeds) | 0.0597 ± 0.0021 | 0.0552 ± 0.0029 | 10.45 ± 0.36 | 9.24 ± 0.48 |
+| `GCN_GRU_3Node` (3 seeds) | 0.0613 ± 0.0021 | 0.0568 ± 0.0055 | 10.72 ± 0.36 | 9.50 ± 0.92 |
 
-**Key Finding:** Adding correlation-based graph convolution **did not improve** GRU forecasting (`GRU_Only` outperformed `GCN_GRU` in both 3-node and 6-node settings), likely due to spatial over-smoothing across heterogeneous camera/approach signals on a small `1,344`-row training set. `XGBoost` remained substantially stronger than all neural models.
+*(Note: Single-seed `seed=42` `GCN_GRU` metrics preserved in `reports/stage2_8_spatial_models/` are `0.0579` Full Test MAE for 6-Node and `0.0618` for 3-Node; the 3-seed mean above puts `LSTM`, `GRU-Only`, and `GCN-GRU` on an identical multi-seed footing.)*
 
-![GRU vs GCN-GRU](reports/academic_summary/figures/12_gru_vs_gcn_gru.png)
+**Key Finding:** On Clean Days, both 6-node recurrent baselines (`LSTM_6Node` `0.0431` and `GRU_Only_6Node` `0.0434`) outperform 3-node averaging, `Persistence` (`0.0526`), `Ridge` (`0.0483`), and `GCN_GRU` (`0.0552`–`0.0568`). Adding correlation-based graph convolution **consistently degraded** accuracy via spatial over-smoothing on this `1,344`-row training set, and `XGBoost` remained substantially stronger than all neural models.
+
+![Neural Architecture Comparison](results/figures/neural_architecture_comparison.png)
 
 ---
 
@@ -230,7 +263,7 @@ Implemented in `src/stage2_5_ablation.py` and `src/stage2_6_evaluation.py` using
 
 **Interpretation:** Adding Approach 2 (`Exp B`) improves Clean-Day MAE across all horizons (`0.0315 → 0.0299`), whereas adding Approach 3 (`Exp C`) degrades Full-Test performance (`0.0327` MAE), largely because `Approach 3` (`Dec 8`) and `Approach 2` (`Dec 19`) experience raw sensor freezes in the test split.
 
-![Spatial Feature Ablation](reports/academic_summary/figures/08_spatial_ablation.png)
+![Spatial Feature Ablation](results/figures/spatial_ablation.png)
 
 ---
 
@@ -243,7 +276,7 @@ A full 40-day raw-data audit (`src/audit_raw_data_quality.py`) scanned all `40 �
   2. **`2020-12-16` (`Dec16.csv`)**: **All 12 channels** froze simultaneously at **`09:09:20`** (`770.67` min, `85.63%` of the day).
   3. **`2020-12-19` (`Dec19.csv`)**: Approach 2 cameras (`QueueDensity3/4`, `StopDensity3/4`) froze at **`10:19:29`** (`700.52` min, `77.84%` of the day).
 
-![Clean vs Anomalous](reports/academic_summary/figures/09_clean_vs_anomalous.png)
+![Clean vs Anomalous](results/figures/clean_vs_anomalous.png)
 ![Sensor Freeze Detection](reports/academic_summary/figures/10_sensor_freeze_detection.png)
 
 ### Backward-Looking Freeze Detector & Paired-Camera Fallback (Stages 2.7 & 2.7.2)
@@ -273,7 +306,8 @@ The current primary benchmark is **Stage 2.5 Experiment B (`XGBoost`, Approach 1
 | **60 min (`target_h4`)** | 0.0396 | 0.0510 | 6.93% | 0.0362 | 0.0430 |
 | **Mean Across Horizons** | **0.0308** | **0.0410** | **5.38%** | **0.0299** | **0.0316** |
 
-![Actual vs Predicted](reports/academic_summary/figures/05_actual_vs_predicted.png)
+![Actual vs Predicted](results/figures/actual_vs_predicted_trajectories.png)
+![Clean Day Actual vs Predicted](results/figures/clean_day_actual_vs_predicted.png)
 
 **Metric Definitions (on the approximate `0`–`1` density scale):**
 - **MAE (Mean Absolute Error):** Average absolute difference between actual and predicted density.
@@ -283,16 +317,19 @@ The current primary benchmark is **Stage 2.5 Experiment B (`XGBoost`, Approach 1
 
 ---
 
-## L. Research Limitations
+## L. Research Limitations & Fair-Comparison Disclosures
 
-1. **Single intersection:** Data comes from one 3-approach intersection in New Delhi; spatial generalization to a city-wide road network is not tested.
-2. **Small sample size:** Only `40` nonconsecutive days (`1,920` valid 15-min rows) are available.
-3. **Small test set (`6` days):** Limits statistical power and sensitivity to day-specific traffic regimes.
-4. **Test-set sensor anomalies:** `3` of the `6` test days contain raw camera freezes (`Dec 8`, `Dec 16`, `Dec 19`), whereas `Train` and `Val` are completely clean.
-5. **Density-only telemetry:** Measures normalized `QueueDensity` and `StopDensity`, not direct vehicle counts or speeds.
-6. **Correlation-based graph edges:** Pearson correlation in `GCN-GRU` captures statistical co-movement, not verified physical turning movements.
-7. **Neural underperformance:** `GRU` and `GCN-GRU` did not outperform `XGBoost` on `1,344` training rows.
-8. **Unvalidated route optimization:** The downstream route-optimization prototype (`src/traffic_service.py`, `app.py`) has not been validated against real city-wide travel-time data.
+### Cases Where Models Cannot Be Compared Strictly on Equal Footing (`results/evaluation/fairness_disclosures.csv`)
+1. **Training Sample Count (`Train+Val` Refit vs. `Train`-Only Early Stopping):** Tabular ML models (`Ridge`, `RandomForest`, `XGBoost`, `Exp A/B`) tune on `Train -> Val` and refit on `Train + Val` (`1,632` rows, `2020-09-12`–`2020-11-28`). Deep neural models (`LSTM`, `GRU_Only`, `GCN_GRU`) use `Val` (`288` rows) for early stopping and therefore train only on `Train` (`1,344` rows — 17.6% fewer rows, excluding the week immediately preceding Test).
+2. **Asymmetric Feature / Input Scopes:** `XGBoost_Exp_B_App1_App2` (`28` features) explicitly excludes `Approach 3`, avoiding `Dec 08`'s frozen Camera 6, whereas Stage 2 ML models (`38` features) and all neural models retain `Approach 3` / `Cam 6`. Stage 2 tabular models also include 2-hour rolling stats (`roll_mean_8`, `roll_std_8`) that are absent from the `T=5` (1-hour) neural input tensors, while 6-node neural models receive raw camera channels (`QueueDensity1–6`) rather than approach averages.
+3. **Univariate & Gap-Concatenation Constraints in `SARIMA`:** `SARIMA` uses only `Approach1_Queue` (no `StopDensity`, `Approach 2/3`, or calendar features), concatenates nonconsecutive 60-interval operating days (`s=60`) across 9-hour overnight closures and up to 37-day gaps (including the 9-day gap before `Dec 08`), and relies on causal rolling `.extend()` state updates across Test origins.
+4. **Omission of `SeasonalNaive (24h)`:** `SeasonalNaiveForecaster` (`t - 96` steps) from `src/models/baseline.py` cannot produce predictions for `Dec 08` or `Dec 15` (`96 / 288` test rows) because the preceding calendar days (`Dec 07` and `Dec 14`) are absent from the 40-day dataset.
+5. **Test-Set Sensor Freezes (`Dec 08`, `Dec 16`, `Dec 19`):** On `2020-12-16`, all 12 channels lock at `09:09:20`, giving `Persistence` an artificial `0.0017` MAE on that day and lowering its `Full_Test_6d` error below `Clean_Days_3d`. Clean-day rankings (`144` rows) must therefore be inspected alongside full-test metrics.
+
+### General Study Limitations
+6. **Single intersection & small sample size:** Only `40` nonconsecutive days (`1,920` valid 15-min rows) from one 3-approach intersection in New Delhi; a `6`-day test set limits statistical power.
+7. **Density-only telemetry & correlation graph edges:** Measures normalized `QueueDensity` and `StopDensity` (not direct counts/speeds), and Pearson correlation edges do not represent verified physical turning movements.
+8. **Unvalidated route optimization:** The downstream route-optimization prototype (`src/traffic_service.py`, `src/api/app.py`, `app.py`) uses a simulated 4-node directed graph and synthetic speed-density coupling; it has **not** been validated against real city-wide travel-time data.
 9. **Limited fallback evidence:** Sensor fallback was quantitatively tested on only one single-camera failure day (`Dec 8`).
 
 ---
@@ -353,7 +390,116 @@ The current primary benchmark is **Stage 2.5 Experiment B (`XGBoost`, Approach 1
 
 ## Repository Structure and Reproducibility
 
-- **Core Pipeline:** `ingest_delhi.py`, `src/build_forecasting_dataset.py`, `src/split_forecasting_dataset.py`, `src/evaluate.py`
-- **Experiments & Audits:** `src/benchmark_baselines.py` (Stage 2), `src/stage2_5_ablation.py` (Stage 2.5), `src/audit_raw_data_quality.py`, `src/stage2_6_evaluation.py` (Stage 2.6), `src/stage2_7_reliability.py` & `src/stage2_7_2_correction.py` (Stage 2.7), `src/stage2_8_spatial_models.py` (Stage 2.8), `src/stage2_9_temporal_ablation.py` (Stage 2.9), `src/stage3_0_xgboost_diagnostics.py` (Stage 3.0)
-- **Consolidated Academic Summary:** `reports/academic_summary/` (`project_summary.md`, `tables/`, `figures/`)
-- **Tests:** `pytest -v` (`tests/test_pipeline.py`, `tests/test_forecasting_dataset.py`, `tests/test_split_forecasting_dataset.py`, `tests/test_stage2_benchmarks.py`, `tests/test_stage2_8_spatial_models.py`)
+All commands execute from the project root using relative paths configured in `configs/config.yaml`:
+
+```text
+├── configs/
+│   └── config.yaml                     # Master configuration: data paths, splits, logging, model params
+├── scripts/                            # Standalone ingestion & inspection CLI scripts
+│   ├── ingest_delhi.py
+│   ├── data_inspection.py
+│   └── one_day_aggregation.py
+├── src/                                # Core package (dataset, features, training, evaluation, inference)
+│   ├── run_evaluation.py               # Orchestrates full reproducible evaluation & visualization
+│   ├── export_pipeline.py              # Trains & exports Train+Val production bundle separately
+│   ├── visualize_results.py            # Generates comparison plots strictly from saved results
+│   ├── evaluate.py                     # Canonical metrics & fairness-disclosure helpers
+│   ├── traffic_service.py              # Shared inference & simulated Dijkstra routing service
+│   ├── api/                            # FastAPI REST backend (/health, /status, /timestamps, /forecast, /route)
+│   └── utils/
+│       ├── run_logger.py               # Configurable RunLogger (.log, _events.jsonl, run_config, run_summary)
+│       └── service_logger.py           # Configurable non-sensitive HTTP request & failure logger
+│   └── models/                         # LSTM, SARIMA, baseline definitions & Stage 2/2.5/2.8/2.9 runners
+├── notebooks/                          # Analysis & interactive notebooks (+ legacy/ originals)
+├── tests/                              # Leakage, dataset, split, benchmark & evaluation tests
+├── docs/                               # folder_structure.md & previous_artifacts_inventory.md
+├── data/
+│   ├── external/DelhiTrafficDensityDataset/  # 40 raw 1s CSVs (read-only)
+│   ├── interim/                        # Pre-existing parquet + reproduced/delhi_15min_density.parquet
+│   └── processed/                      # Pre-existing splits + reproduced/ (canonical 1920x42 & splits)
+├── artifacts/
+│   ├── production/                     # Production bundle & production_manifest.json (Train+Val only)
+│   └── evaluation_models/<run_id>/     # Per-run saved Stage 2/SARIMA/NN models & training logs
+├── results/
+│   ├── runs/<run_id>/                  # Self-contained shareable run bundle (config, logs, metrics, figs)
+│   ├── evaluation/                     # Latest synced predictions.parquet & metrics CSV tables
+│   ├── figures/                        # Latest regenerated comparison figures
+│   └── reports/                        # evaluation_report.md
+├── logs/                               # Central pipeline.log & per-run <run_id>.log / _events.jsonl
+├── checkpoints/                        # Preserved pre-restructuring checkpoints (untouched)
+├── reports/                            # Preserved earlier audit/Stage 2.7/3.0 outputs & figures (untouched)
+└── app.py                              # Interactive Streamlit forecasting & route-support UI
+```
+
+### Run Instructions
+
+```bash
+# 1. Run the full reproducible pipeline (raw ingestion -> dataset -> 28/6/6 split -> 14 models -> figures -> report)
+python -m src.run_evaluation --config configs/config.yaml
+
+# 2. Regenerate all comparison figures strictly from saved evaluation outputs
+python -m src.visualize_results --eval-dir results/evaluation --figures-dir results/figures
+
+# 3. Export the leakage-free Train+Val Stage 2.5 Exp B production bundle to artifacts/production/
+python -m src.export_pipeline --config configs/config.yaml
+
+# 4. Run all verification, API, service, and leakage tests
+pytest tests/ -v
+```
+
+### Launching the FastAPI Backend & Streamlit Dashboard
+
+Both components share `src/traffic_service.py` (`TrafficIntelligenceService`), load the pre-trained bundle strictly from `artifacts/production/traffic_service_bundle.joblib`, and **never** train models on startup.
+
+#### Configuration Requirements (`configs/config.yaml`)
+- Ensure dependencies are installed from `requirements.txt` (includes `fastapi`, `uvicorn`, `pydantic`, `httpx`, `streamlit`, `plotly`, `networkx`).
+- Run `python -m src.export_pipeline --config configs/config.yaml` beforehand if `artifacts/production/traffic_service_bundle.joblib` is not yet present.
+- Run `python -m src.run_evaluation --config configs/config.yaml` beforehand if `data/processed/reproduced/delhi_forecasting_test.parquet` and `results/evaluation/metrics_summary.csv` are not yet present.
+- `configs/config.yaml` controls `artifacts.production_dir`, `service.network` topology/speed-density parameters, `api` host/port/CORS/log filenames, `dashboard` defaults, and `logging` (`logs/api_service.log`, `logs/api_requests.jsonl`).
+
+#### Run Commands
+
+```bash
+# Start FastAPI backend (Swagger UI available at http://127.0.0.1:8000/docs)
+python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000
+
+# Start Streamlit dashboard (in a separate terminal, opens at http://127.0.0.1:8501)
+python -m streamlit run app.py --server.port 8501
+```
+
+#### FastAPI Endpoint Reference & Examples
+
+| Endpoint | Method | Purpose | Status Codes |
+|---|---|---|---|
+| `/health` | `GET` | Readiness & artifact/dataset availability (`auto_training_on_startup: false`) | `200` |
+| `/status` | `GET` | Production bundle provenance, dataset date range, and simulated network metadata | `200`, `503` |
+| `/timestamps` | `GET` | List available holdout IST timestamps (optional `?date=YYYY-MM-DD`) | `200`, `404`, `422`, `503` |
+| `/forecast` | `POST` | 15/30/45/60m forecasts + LOS congestion via `observation_timestamp` or 28 `features` | `200`, `404`, `422`, `503` |
+| `/route` | `POST` | Forecast-coupled Dijkstra route choice across nodes `A`, `B`, `C`, `D` | `200`, `404`, `422`, `503` |
+
+Example requests:
+
+```bash
+# Health and model status
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/status
+
+# Forecast using a canonical holdout timestamp (IST)
+curl -X POST http://127.0.0.1:8000/forecast \
+  -H "Content-Type: application/json" \
+  -d '{"observation_timestamp": "2020-12-18 17:00:00", "history_steps": 8}'
+
+# Route recommendation coupled to the +15 min (or 30/45/60 min) forecast horizon
+curl -X POST http://127.0.0.1:8000/route \
+  -H "Content-Type: application/json" \
+  -d '{"origin": "A", "destination": "D", "horizon_minutes": 15, "observation_timestamp": "2020-12-18 17:00:00"}'
+```
+
+#### Dashboard & API Known Limitations
+- **Holdout Lookup vs. Live Feed:** Timestamp-based `/forecast` and Streamlit selection query the canonical 288-row holdout parquet (`2020-12-08` to `2020-12-19`). External observations must supply all `28` `Exp_B_App1_App2` features via `POST /forecast` (`features`).
+- **Simulated Routing Only:** The 4-node directed graph (`A -> C -> D` vs. `A -> B -> D`) and speed-density formula (`max(10, base_speed * (1 - 0.75 * density))`) are unvalidated illustrative abstractions; edge travel times do not reflect real Delhi GPS travel times.
+- **Sensor Freeze Effects in Holdout:** On `2020-12-16` (all sensors frozen from `09:09:20`) and `2020-12-19` (Approach 2 frozen from `10:19:29`), live inference inputs reflect frozen telemetry; both `/forecast` (`date_quality`) and the dashboard flag these dates explicitly.
+
+- **Configurable Run & Service Logging (`src/utils/run_logger.py`, `src/utils/service_logger.py`):** Configured under `logging:` in `configs/config.yaml`. Offline runs save `run_config.yaml`, `run_summary.json`, `.log`, and `_events.jsonl` in `logs/` and `results/runs/<run_id>/`. Runtime HTTP requests and failures log non-sensitive metadata (`request_id`, method, path, status, duration, error code) to `logs/api_service.log` and `logs/api_requests.jsonl`.
+- **Preserved Legacy Modules & Outputs:** Raw quality audit (`src/audit_raw_data_quality.py`), Stage 2.7 reliability fallback (`src/stage2_7_reliability.py`, `src/stage2_7_2_correction.py`), Stage 3.0 XGBoost diagnostics (`src/stage3_0_xgboost_diagnostics.py`), prior `.joblib`/`.pt` dumps (`checkpoints/`), and earlier schematic figures (`reports/academic_summary/figures/`) are preserved untouched and cataloged in `docs/previous_artifacts_inventory.md`.
+- **Tests:** `pytest tests/ -v` (`tests/test_pipeline.py`, `tests/test_forecasting_dataset.py`, `tests/test_split_forecasting_dataset.py`, `tests/test_stage2_benchmarks.py`, `tests/test_stage2_8_spatial_models.py`, `tests/test_unified_evaluation.py`, `tests/test_api_and_service.py`).

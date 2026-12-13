@@ -36,3 +36,12 @@ pytest-cov>=4.1.0
 black>=23.9.0
 flake8>=6.1.0
 
+# FastAPI Backend & Streamlit Dashboard
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pydantic>=2.6.0
+httpx>=0.27.0
+streamlit>=1.32.0
+plotly>=5.18.0
+networkx>=3.2
+

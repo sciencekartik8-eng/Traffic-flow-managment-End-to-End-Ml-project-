@@ -51,6 +51,7 @@ data/external/*
 # Large dataset formats
 *.csv
 !reports/**/*.csv
+!results/**/*.csv
 *.parquet
 *.h5
 *.hdf5
@@ -63,6 +64,7 @@ data/external/*
 # Model weights, checkpoints, serialized artifacts
 checkpoints/*
 !checkpoints/.gitkeep
+artifacts/
 *.pt
 *.pth
 *.ckpt
@@ -72,15 +74,13 @@ checkpoints/*
 *.joblib
 *.bin
 
-# Training logs and experiment tracking
-logs/
-*.log
+# Training logs and experiment tracking (keep structured run logs trackable under logs/ and results/)
 wandb/
 runs/
 mlruns/
 lightning_logs/
 
-# Generated figures & outputs
+# Generated figures & outputs (legacy reports/figures ignored; results/figures and per-run summaries trackable)
 reports/figures/*
 !reports/figures/.gitkeep
 

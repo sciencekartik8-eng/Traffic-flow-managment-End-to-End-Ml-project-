@@ -1,0 +1,5 @@
+2026-12-14 00:36:51 | INFO     | Run started | run_id=prod_export_20261214_003651_deb0e9 | config=configs/config.yaml | run_dir=results/runs/prod_export_20261214_003651_deb0e9
+2026-12-14 00:36:52 | INFO     | [data] Paths={"train": "data/processed/reproduced/delhi_forecasting_train.parquet", "val": "data/processed/reproduced/delhi_forecasting_val.parquet", "production_dir": "artifacts/production"}
+2026-12-14 00:36:52 | INFO     | [split] Evaluation split={"train_rows": 1344, "val_rows": 288, "train_val_rows": 1632, "date_range": "2020-09-12 09:00:00 .. 2020-11-28 20:45:00", "test_used_in_training": false}
+2026-12-14 00:36:52 | INFO     | [export] Training production XGBoost_Exp_B_App1_App2 (28 features) on 1632 Train+Val rows.
+2026-12-14 00:36:56 | INFO     | Run finished | run_id=prod_export_20261214_003651_deb0e9 | status=completed | duration=4.81s | errors=0 | summary=results/runs/prod_export_20261214_003651_deb0e9/run_summary.json

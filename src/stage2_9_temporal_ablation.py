@@ -101,7 +101,7 @@ def train_single_seed(
     weight_decay: float = 1e-3,
     patience: int = 20,
     batch_size: int = 64,
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Train TemporalOnlyGRU for one seed with Val-MAE early stopping."""
     set_seed(seed)
     model = TemporalOnlyGRU(num_nodes=num_nodes)
@@ -192,7 +192,22 @@ def train_single_seed(
                 **m,
             })
 
-    return pd.DataFrame(metric_rows), pd.DataFrame(logs)
+    pred_frames: List[pd.DataFrame] = []
+    for h_idx, h_col in enumerate(HORIZONS):
+        pred_frames.append(pd.DataFrame({
+            "timestamp": test_index,
+            "date": test_index.strftime("%Y-%m-%d"),
+            "horizon": h_col,
+            "horizon_min": HORIZON_MINUTES[h_col],
+            "model": model_label,
+            "seed": seed,
+            "y_true": y_test[:, h_idx],
+            "y_pred": test_preds[:, h_idx],
+            "residual": y_test[:, h_idx] - test_preds[:, h_idx],
+        }))
+    preds_df = pd.concat(pred_frames, ignore_index=True)
+
+    return pd.DataFrame(metric_rows), pd.DataFrame(logs), preds_df
 
 
 def _plot_training_curves(gru_logs: pd.DataFrame, gcn_logs: pd.DataFrame, fig_path: Path) -> None:
@@ -240,7 +255,7 @@ def main(out_dir: Path = OUT_DIR) -> None:
     y_val = val_df[HORIZONS].to_numpy(dtype=np.float32)
     y_test = test_df[HORIZONS].to_numpy(dtype=np.float32)
 
-    seed_metrics, seed_logs = [], []
+    seed_metrics, seed_logs, seed_preds = [], [], []
     for model_label, node_pairs in [("GRU_Only_3Node", APPROACH_NODE_COLS), ("GRU_Only_6Node", CAMERA_NODE_COLS)]:
         X_tr = build_intraday_node_tensors(df_interim, train_df.index, node_pairs, window_steps=5)
         X_va = build_intraday_node_tensors(df_interim, val_df.index, node_pairs, window_steps=5)
@@ -248,7 +263,7 @@ def main(out_dir: Path = OUT_DIR) -> None:
         X_tr_s, X_va_s, X_te_s, _, _ = fit_transform_node_scaler(X_tr, X_va, X_te)
 
         for seed in SEEDS:
-            m_df, l_df = train_single_seed(
+            m_df, l_df, p_df = train_single_seed(
                 model_label=model_label,
                 num_nodes=len(node_pairs),
                 seed=seed,
@@ -259,11 +274,14 @@ def main(out_dir: Path = OUT_DIR) -> None:
             )
             seed_metrics.append(m_df)
             seed_logs.append(l_df)
+            seed_preds.append(p_df)
 
     gru_metrics_df = pd.concat(seed_metrics, ignore_index=True)
     gru_logs_df = pd.concat(seed_logs, ignore_index=True)
+    gru_preds_df = pd.concat(seed_preds, ignore_index=True)
     gru_metrics_df.to_csv(out_dir / "stage2_9_seed_metrics.csv", index=False)
     gru_logs_df.to_csv(out_dir / "stage2_9_training_logs.csv", index=False)
+    gru_preds_df.to_parquet(out_dir / "stage2_9_predictions.parquet", index=False)
 
     # Aggregate mean & std across seeds per (subset, model, horizon) and overall mean
     gru_per_seed_mean = gru_metrics_df.groupby(["subset", "model", "seed"], as_index=False)[["mae", "rmse", "wmape", "smape"]].mean()
