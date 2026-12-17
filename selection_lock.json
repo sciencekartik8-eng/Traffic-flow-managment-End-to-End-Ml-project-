@@ -1,0 +1,901 @@
+{
+  "protocol_version": "A1-v1",
+  "timestamp": "2026-12-17T12:25:41.748588+00:00",
+  "git_commit_hash": "4f674c36f139f389de3bb9ab39d539644639fb24",
+  "selection_metric": "mae",
+  "tie_breakers": [
+    "fold_mae_std",
+    "simpler_model"
+  ],
+  "chosen_model": "SARIMA",
+  "chosen_model_family": "Statistical",
+  "chosen_feature_set_name": "SARIMA",
+  "chosen_feature_cols": [
+    "Approach1_Queue_lag0",
+    "Approach1_Queue_lag1",
+    "Approach1_Queue_lag2",
+    "Approach1_Queue_lag3",
+    "Approach1_Queue_lag4",
+    "Approach1_Stop_lag0",
+    "Approach1_Stop_lag1",
+    "Approach1_Stop_lag2",
+    "Approach1_Stop_lag3",
+    "Approach1_Stop_lag4",
+    "Approach2_Queue_lag0",
+    "Approach2_Queue_lag1",
+    "Approach2_Queue_lag2",
+    "Approach2_Queue_lag3",
+    "Approach2_Queue_lag4",
+    "Approach2_Stop_lag0",
+    "Approach2_Stop_lag1",
+    "Approach2_Stop_lag2",
+    "Approach2_Stop_lag3",
+    "Approach2_Stop_lag4",
+    "Approach3_Queue_lag0",
+    "Approach3_Queue_lag1",
+    "Approach3_Queue_lag2",
+    "Approach3_Queue_lag3",
+    "Approach3_Queue_lag4",
+    "Approach3_Stop_lag0",
+    "Approach3_Stop_lag1",
+    "Approach3_Stop_lag2",
+    "Approach3_Stop_lag3",
+    "Approach3_Stop_lag4",
+    "Approach1_Queue_roll_mean_4",
+    "Approach1_Queue_roll_std_4",
+    "Approach1_Queue_roll_mean_8",
+    "Approach1_Queue_roll_std_8",
+    "time_sin",
+    "time_cos",
+    "day_sin",
+    "day_cos"
+  ],
+  "chosen_hyperparameters": {
+    "global": {
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        0,
+        0,
+        60
+      ],
+      "maxiter": 30
+    }
+  },
+  "all_cv_selected_hyperparameters": {
+    "Ridge": {
+      "target_h1": {
+        "alpha": 10.0
+      },
+      "target_h2": {
+        "alpha": 10.0
+      },
+      "target_h3": {
+        "alpha": 100.0
+      },
+      "target_h4": {
+        "alpha": 100.0
+      }
+    },
+    "RandomForest": {
+      "target_h1": {
+        "max_depth": 10,
+        "min_samples_split": 5,
+        "n_estimators": 100
+      },
+      "target_h2": {
+        "max_depth": 10,
+        "min_samples_split": 5,
+        "n_estimators": 100
+      },
+      "target_h3": {
+        "max_depth": 10,
+        "min_samples_split": 5,
+        "n_estimators": 100
+      },
+      "target_h4": {
+        "max_depth": 10,
+        "min_samples_split": 5,
+        "n_estimators": 100
+      }
+    },
+    "XGBoost": {
+      "target_h1": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h2": {
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "n_estimators": 150,
+        "subsample": 0.8
+      },
+      "target_h3": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h4": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      }
+    },
+    "XGBoost_Exp_A_App1": {
+      "target_h1": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h2": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h3": {
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "n_estimators": 150,
+        "subsample": 0.8
+      },
+      "target_h4": {
+        "learning_rate": 0.05,
+        "max_depth": 5,
+        "n_estimators": 200,
+        "subsample": 0.8
+      }
+    },
+    "XGBoost_Exp_B_App1_App2": {
+      "target_h1": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h2": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h3": {
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "n_estimators": 150,
+        "subsample": 0.8
+      },
+      "target_h4": {
+        "learning_rate": 0.05,
+        "max_depth": 5,
+        "n_estimators": 200,
+        "subsample": 0.8
+      }
+    },
+    "XGBoost_Exp_C_All_Apps": {
+      "target_h1": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h2": {
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "n_estimators": 150,
+        "subsample": 0.8
+      },
+      "target_h3": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      },
+      "target_h4": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100,
+        "subsample": 0.8
+      }
+    },
+    "LSTM_3Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.003,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "LSTM_6Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.001,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "GRU_Only_3Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.003,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "GRU_Only_6Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.003,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "GCN_GRU_3Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.003,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "GCN_GRU_6Node": {
+      "batch_size": 64,
+      "dropout": 0.2,
+      "epochs": 80,
+      "learning_rate": 0.003,
+      "patience": 15,
+      "weight_decay": 0.001
+    },
+    "SARIMA": {
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        0,
+        0,
+        60
+      ],
+      "maxiter": 30
+    }
+  },
+  "ablation_winner": "XGBoost_Exp_B_App1_App2",
+  "per_family_winners": {
+    "Baseline": {
+      "model": "Persistence",
+      "cv_mae_mean": 0.04669271417028357,
+      "cv_mae_std": 0.012493767624743416
+    },
+    "Gradient Boosted Trees": {
+      "model": "XGBoost",
+      "cv_mae_mean": 0.046041274040070815,
+      "cv_mae_std": 0.011191275711849264
+    },
+    "Gradient Boosted Trees (Ablation)": {
+      "model": "XGBoost_Exp_B_App1_App2",
+      "cv_mae_mean": 0.04428705136108312,
+      "cv_mae_std": 0.00970186522685078
+    },
+    "Graph Recurrent Neural Net": {
+      "model": "GCN_GRU_3Node",
+      "cv_mae_mean": 0.05650218257990976,
+      "cv_mae_std": 0.011678584401470257
+    },
+    "Linear ML": {
+      "model": "Ridge",
+      "cv_mae_mean": 0.05050492572572338,
+      "cv_mae_std": 0.007190745954624452
+    },
+    "Recurrent Neural Net": {
+      "model": "LSTM_3Node",
+      "cv_mae_mean": 0.047116773746286825,
+      "cv_mae_std": 0.012063382205998065
+    },
+    "Statistical": {
+      "model": "SARIMA",
+      "cv_mae_mean": 0.042899798871913294,
+      "cv_mae_std": 0.011496640322155773
+    },
+    "Tree Ensemble": {
+      "model": "RandomForest",
+      "cv_mae_mean": 0.04452582233467551,
+      "cv_mae_std": 0.009808393517168822
+    }
+  },
+  "random_seeds": {
+    "project_seed": 42,
+    "dl_search_seed": 42,
+    "dl_confirm_seeds": [
+      42,
+      100,
+      2024
+    ],
+    "top_dl_confirmed": "LSTM_3Node"
+  },
+  "refit_policy": "Refit CV-selected winner with CV-locked modal per-horizon hyperparameters on all 34 Train+Val days (1,632 rows) prior to single final Test evaluation; if neural, carve final 4 Train+Val days after a 1-day gap solely for early stopping.",
+  "cv_config": {
+    "strategy": "expanding_window_blocked_by_day",
+    "n_folds": 5,
+    "val_block_days": 4,
+    "gap_days": 1,
+    "inner_val_days": 2,
+    "inner_gap_days": 1,
+    "allowed_partitions": [
+      "train",
+      "val"
+    ],
+    "excluded_partition": "test"
+  },
+  "cv_folds": [
+    {
+      "fold_id": 1,
+      "train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29"
+      ],
+      "gap_dates": [
+        "2020-09-30"
+      ],
+      "val_dates": [
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04"
+      ],
+      "inner_train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22"
+      ],
+      "inner_gap_dates": [
+        "2020-09-23"
+      ],
+      "inner_val_dates": [
+        "2020-09-26",
+        "2020-09-29"
+      ]
+    },
+    {
+      "fold_id": 2,
+      "train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03"
+      ],
+      "gap_dates": [
+        "2020-10-04"
+      ],
+      "val_dates": [
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07",
+        "2020-10-08"
+      ],
+      "inner_train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30"
+      ],
+      "inner_gap_dates": [
+        "2020-10-01"
+      ],
+      "inner_val_dates": [
+        "2020-10-02",
+        "2020-10-03"
+      ]
+    },
+    {
+      "fold_id": 3,
+      "train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04",
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07"
+      ],
+      "gap_dates": [
+        "2020-10-08"
+      ],
+      "val_dates": [
+        "2020-10-09",
+        "2020-10-10",
+        "2020-11-16",
+        "2020-11-17"
+      ],
+      "inner_train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04"
+      ],
+      "inner_gap_dates": [
+        "2020-10-05"
+      ],
+      "inner_val_dates": [
+        "2020-10-06",
+        "2020-10-07"
+      ]
+    },
+    {
+      "fold_id": 4,
+      "train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04",
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07",
+        "2020-10-08",
+        "2020-10-09",
+        "2020-10-10",
+        "2020-11-16"
+      ],
+      "gap_dates": [
+        "2020-11-17"
+      ],
+      "val_dates": [
+        "2020-11-18",
+        "2020-11-22",
+        "2020-11-23",
+        "2020-11-24"
+      ],
+      "inner_train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04",
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07",
+        "2020-10-08"
+      ],
+      "inner_gap_dates": [
+        "2020-10-09"
+      ],
+      "inner_val_dates": [
+        "2020-10-10",
+        "2020-11-16"
+      ]
+    },
+    {
+      "fold_id": 5,
+      "train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04",
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07",
+        "2020-10-08",
+        "2020-10-09",
+        "2020-10-10",
+        "2020-11-16",
+        "2020-11-17",
+        "2020-11-18",
+        "2020-11-22",
+        "2020-11-23"
+      ],
+      "gap_dates": [
+        "2020-11-24"
+      ],
+      "val_dates": [
+        "2020-11-25",
+        "2020-11-26",
+        "2020-11-27",
+        "2020-11-28"
+      ],
+      "inner_train_dates": [
+        "2020-09-12",
+        "2020-09-13",
+        "2020-09-14",
+        "2020-09-15",
+        "2020-09-16",
+        "2020-09-17",
+        "2020-09-18",
+        "2020-09-19",
+        "2020-09-20",
+        "2020-09-22",
+        "2020-09-23",
+        "2020-09-26",
+        "2020-09-29",
+        "2020-09-30",
+        "2020-10-01",
+        "2020-10-02",
+        "2020-10-03",
+        "2020-10-04",
+        "2020-10-05",
+        "2020-10-06",
+        "2020-10-07",
+        "2020-10-08",
+        "2020-10-09",
+        "2020-10-10",
+        "2020-11-16",
+        "2020-11-17"
+      ],
+      "inner_gap_dates": [
+        "2020-11-18"
+      ],
+      "inner_val_dates": [
+        "2020-11-22",
+        "2020-11-23"
+      ]
+    }
+  ],
+  "cv_scores": {
+    "overall_winner": {
+      "model": "SARIMA",
+      "cv_mae_mean": 0.042899798871913294,
+      "cv_mae_std": 0.011496640322155773,
+      "cv_rmse_mean": 0.05865326462672049,
+      "cv_rmse_std": 0.014220657097564458,
+      "cv_wmape_mean": 7.731793037048083,
+      "cv_smape_mean": 8.78113703945299
+    },
+    "all_models": [
+      {
+        "model": "SARIMA",
+        "model_family": "Statistical",
+        "n_folds": 5,
+        "cv_mae_mean": 0.042899798871913294,
+        "cv_mae_std": 0.011496640322155773,
+        "cv_rmse_mean": 0.05865326462672049,
+        "cv_rmse_std": 0.014220657097564458,
+        "cv_wmape_mean": 7.731793037048083,
+        "cv_smape_mean": 8.78113703945299,
+        "complexity_rank": 4,
+        "cv_rank": 1
+      },
+      {
+        "model": "XGBoost_Exp_B_App1_App2",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04428705136108312,
+        "cv_mae_std": 0.00970186522685078,
+        "cv_rmse_mean": 0.058286581597664575,
+        "cv_rmse_std": 0.012727861819303724,
+        "cv_wmape_mean": 7.9376078022210335,
+        "cv_smape_mean": 8.716510072244366,
+        "complexity_rank": 7,
+        "cv_rank": 2
+      },
+      {
+        "model": "RandomForest",
+        "model_family": "Tree Ensemble",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04452582233467551,
+        "cv_mae_std": 0.009808393517168822,
+        "cv_rmse_mean": 0.05920470045862486,
+        "cv_rmse_std": 0.013177895998304266,
+        "cv_wmape_mean": 7.979343343187452,
+        "cv_smape_mean": 8.760229462237925,
+        "complexity_rank": 5,
+        "cv_rank": 3
+      },
+      {
+        "model": "XGBoost_Exp_A_App1",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04459280402250535,
+        "cv_mae_std": 0.011013202090232597,
+        "cv_rmse_mean": 0.05851241830299864,
+        "cv_rmse_std": 0.013717121344286442,
+        "cv_wmape_mean": 8.00141283085224,
+        "cv_smape_mean": 8.764670105288905,
+        "complexity_rank": 6,
+        "cv_rank": 4
+      },
+      {
+        "model": "XGBoost_Exp_C_All_Apps",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04583135194545977,
+        "cv_mae_std": 0.01049585394010923,
+        "cv_rmse_mean": 0.06057731357966972,
+        "cv_rmse_std": 0.013595055297027307,
+        "cv_wmape_mean": 8.1917678423928,
+        "cv_smape_mean": 8.933980747297822,
+        "complexity_rank": 8,
+        "cv_rank": 5
+      },
+      {
+        "model": "XGBoost",
+        "model_family": "Gradient Boosted Trees",
+        "n_folds": 5,
+        "cv_mae_mean": 0.046041274040070815,
+        "cv_mae_std": 0.011191275711849264,
+        "cv_rmse_mean": 0.060761491970643025,
+        "cv_rmse_std": 0.014022706824401803,
+        "cv_wmape_mean": 8.230719334331209,
+        "cv_smape_mean": 8.978766072384385,
+        "complexity_rank": 8,
+        "cv_rank": 6
+      },
+      {
+        "model": "Persistence",
+        "model_family": "Baseline",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04669271417028357,
+        "cv_mae_std": 0.012493767624743416,
+        "cv_rmse_mean": 0.06631795185990495,
+        "cv_rmse_std": 0.015448303815747539,
+        "cv_wmape_mean": 8.41363665323248,
+        "cv_smape_mean": 9.550852106065665,
+        "complexity_rank": 1,
+        "cv_rank": 7
+      },
+      {
+        "model": "LSTM_3Node",
+        "model_family": "Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.047116773746286825,
+        "cv_mae_std": 0.012063382205998065,
+        "cv_rmse_mean": 0.06397659208745472,
+        "cv_rmse_std": 0.015426140632092385,
+        "cv_wmape_mean": 8.473684656520183,
+        "cv_smape_mean": 9.308812004411893,
+        "complexity_rank": 9,
+        "cv_rank": 8
+      },
+      {
+        "model": "GRU_Only_3Node",
+        "model_family": "Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04951035760653515,
+        "cv_mae_std": 0.008494506500024044,
+        "cv_rmse_mean": 0.06574913103858744,
+        "cv_rmse_std": 0.011287149098751757,
+        "cv_wmape_mean": 8.869081932178522,
+        "cv_smape_mean": 9.686941038533416,
+        "complexity_rank": 10,
+        "cv_rank": 9
+      },
+      {
+        "model": "Ridge",
+        "model_family": "Linear ML",
+        "n_folds": 5,
+        "cv_mae_mean": 0.05050492572572338,
+        "cv_mae_std": 0.007190745954624452,
+        "cv_rmse_mean": 0.06530598660140921,
+        "cv_rmse_std": 0.011597593072139395,
+        "cv_wmape_mean": 9.037065419644211,
+        "cv_smape_mean": 9.82622432548292,
+        "complexity_rank": 3,
+        "cv_rank": 10
+      },
+      {
+        "model": "LSTM_6Node",
+        "model_family": "Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.05184810632684579,
+        "cv_mae_std": 0.012703366313332458,
+        "cv_rmse_mean": 0.06908360917388677,
+        "cv_rmse_std": 0.016142596437429088,
+        "cv_wmape_mean": 9.3321325238904,
+        "cv_smape_mean": 10.251055105931837,
+        "complexity_rank": 11,
+        "cv_rank": 11
+      },
+      {
+        "model": "GCN_GRU_3Node",
+        "model_family": "Graph Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.05650218257990976,
+        "cv_mae_std": 0.011678584401470257,
+        "cv_rmse_mean": 0.07368160999820497,
+        "cv_rmse_std": 0.015456106604296206,
+        "cv_wmape_mean": 10.129498353437787,
+        "cv_smape_mean": 11.005182315927447,
+        "complexity_rank": 13,
+        "cv_rank": 12
+      },
+      {
+        "model": "GRU_Only_6Node",
+        "model_family": "Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.05984174126836782,
+        "cv_mae_std": 0.014343505520226922,
+        "cv_rmse_mean": 0.07712417184782763,
+        "cv_rmse_std": 0.018897925997192224,
+        "cv_wmape_mean": 10.770006385605493,
+        "cv_smape_mean": 11.650822288594998,
+        "complexity_rank": 12,
+        "cv_rank": 13
+      },
+      {
+        "model": "MovingAverage_4",
+        "model_family": "Baseline",
+        "n_folds": 5,
+        "cv_mae_mean": 0.059904717885054984,
+        "cv_mae_std": 0.015926085229526824,
+        "cv_rmse_mean": 0.08050251236801223,
+        "cv_rmse_std": 0.01973056008007244,
+        "cv_wmape_mean": 10.79197948702485,
+        "cv_smape_mean": 11.852580717523537,
+        "complexity_rank": 2,
+        "cv_rank": 14
+      },
+      {
+        "model": "GCN_GRU_6Node",
+        "model_family": "Graph Recurrent Neural Net",
+        "n_folds": 5,
+        "cv_mae_mean": 0.06529156213315826,
+        "cv_mae_std": 0.012500838290374672,
+        "cv_rmse_mean": 0.08213091723109692,
+        "cv_rmse_std": 0.017955476829872467,
+        "cv_wmape_mean": 11.714482545817631,
+        "cv_smape_mean": 12.518179785759994,
+        "complexity_rank": 14,
+        "cv_rank": 15
+      }
+    ],
+    "ablation_exp_abc": [
+      {
+        "model": "XGBoost_Exp_B_App1_App2",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04428705136108312,
+        "cv_mae_std": 0.00970186522685078,
+        "cv_rmse_mean": 0.058286581597664575,
+        "cv_rmse_std": 0.012727861819303724,
+        "cv_wmape_mean": 7.9376078022210335,
+        "cv_smape_mean": 8.716510072244366,
+        "complexity_rank": 7,
+        "cv_rank": 2
+      },
+      {
+        "model": "XGBoost_Exp_A_App1",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04459280402250535,
+        "cv_mae_std": 0.011013202090232597,
+        "cv_rmse_mean": 0.05851241830299864,
+        "cv_rmse_std": 0.013717121344286442,
+        "cv_wmape_mean": 8.00141283085224,
+        "cv_smape_mean": 8.764670105288905,
+        "complexity_rank": 6,
+        "cv_rank": 4
+      },
+      {
+        "model": "XGBoost_Exp_C_All_Apps",
+        "model_family": "Gradient Boosted Trees (Ablation)",
+        "n_folds": 5,
+        "cv_mae_mean": 0.04583135194545977,
+        "cv_mae_std": 0.01049585394010923,
+        "cv_rmse_mean": 0.06057731357966972,
+        "cv_rmse_std": 0.013595055297027307,
+        "cv_wmape_mean": 8.1917678423928,
+        "cv_smape_mean": 8.933980747297822,
+        "complexity_rank": 8,
+        "cv_rank": 5
+      }
+    ]
+  }
+}

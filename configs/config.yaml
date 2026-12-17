@@ -81,6 +81,58 @@ evaluation:
   primary_metric: "mae"
   save_predictions: true
 
+# Selection-Clean Model Selection & Expanding Blocked CV Protocol (A1)
+model_selection:
+  lock_file: "selection_lock.json"
+  selection_metric: "mae"
+  tie_breakers: ["fold_mae_std", "simpler_model"]
+  model_complexity_rank:
+    Persistence: 1
+    MovingAverage_4: 2
+    Ridge: 3
+    SARIMA: 4
+    RandomForest: 5
+    XGBoost_Exp_A_App1: 6
+    XGBoost_Exp_B_App1_App2: 7
+    XGBoost_Exp_C_All_Apps: 8
+    XGBoost: 8
+    LSTM_3Node: 9
+    GRU_Only_3Node: 10
+    LSTM_6Node: 11
+    GRU_Only_6Node: 12
+    GCN_GRU_3Node: 13
+    GCN_GRU_6Node: 14
+  cv:
+    strategy: "expanding_window_blocked_by_day"
+    n_folds: 5
+    val_block_days: 4
+    gap_days: 1
+    inner_val_days: 2
+    inner_gap_days: 1
+    allowed_partitions: ["train", "val"]
+    excluded_partition: "test"
+  refit_policy: "Refit CV-selected winner with CV-locked modal per-horizon hyperparameters on all 34 Train+Val days (1,632 rows) prior to single final Test evaluation; if neural, carve final 4 Train+Val days after a 1-day gap solely for early stopping."
+  grids:
+    Ridge:
+      - {alpha: 0.1}
+      - {alpha: 1.0}
+      - {alpha: 10.0}
+      - {alpha: 100.0}
+      - {alpha: 500.0}
+    RandomForest:
+      - {n_estimators: 100, max_depth: 10, min_samples_split: 5}
+      - {n_estimators: 200, max_depth: 12, min_samples_split: 5}
+      - {n_estimators: 200, max_depth: null, min_samples_split: 2}
+    XGBoost:
+      - {n_estimators: 100, max_depth: 3, learning_rate: 0.05, subsample: 0.8}
+      - {n_estimators: 150, max_depth: 4, learning_rate: 0.05, subsample: 0.8}
+      - {n_estimators: 200, max_depth: 5, learning_rate: 0.05, subsample: 0.8}
+    DL_compact:
+      - {learning_rate: 0.003, weight_decay: 0.001, dropout: 0.2, epochs: 80, patience: 15, batch_size: 64}
+      - {learning_rate: 0.001, weight_decay: 0.001, dropout: 0.2, epochs: 80, patience: 15, batch_size: 64}
+  dl_search_seed: 42
+  dl_confirm_seeds: [42, 100, 2024]
+
 # Model Hyperparameters
 models:
   moving_average_window: 4

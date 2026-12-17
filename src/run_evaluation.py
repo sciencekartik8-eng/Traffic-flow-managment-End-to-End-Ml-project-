@@ -448,7 +448,11 @@ def _write_evaluation_report(
 
 def main(config_path: Path = DEFAULT_CONFIG_PATH) -> Dict[str, Any]:
     """Run the full configurable, leakage-free evaluation pipeline."""
+    from src.model_selection import load_and_validate_lock
+
     cfg = load_config(str(config_path))
+    lock_rel = cfg.get("model_selection", {}).get("lock_file", "selection_lock.json")
+    load_and_validate_lock(PROJECT_ROOT / lock_rel)
     data_cfg = cfg["data"]
     art_cfg = cfg["artifacts"]
     res_cfg = cfg["results"]
