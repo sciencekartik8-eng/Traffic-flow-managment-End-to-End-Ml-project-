@@ -1,0 +1,1087 @@
+{
+  "plan_version": "A2-A4-A3-v2",
+  "timestamp": "2026-12-17T15:49:47.769860+00:00",
+  "git_parent_commit_hash": "7ab6149e97dff23bdaaa3df70500bbb1d411366b",
+  "a1_lock_preserved": true,
+  "v1_plan_preserved": true,
+  "test_evaluation_role": "descriptive/confirmatory, not used for selection; Test days seen prior to A1; Clean/Anomalous post hoc",
+  "seeds": [
+    42,
+    100,
+    2024,
+    7,
+    13
+  ],
+  "min_meaningful_diff_mae": 0.002,
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 42,
+  "ci_level": 0.95,
+  "inference": {
+    "primary": "day_block_bootstrap_paired",
+    "sensitivity": "stationary_block_bootstrap_expected_len_2d",
+    "secondary": "diebold_mariano_newey_west_hac_hln",
+    "tertiary": "wilcoxon_signed_rank_per_day_mean",
+    "dm_nw_maxlags": 8,
+    "dm_hln_horizon": 4,
+    "verdict_rule": {
+      "practically_equivalent": "95% day-block CI fully inside [-0.0020, +0.0020]",
+      "significantly_better": "Holm p < 0.05 AND CI strictly < -0.0020",
+      "significantly_worse": "Holm p < 0.05 AND CI strictly > +0.0020",
+      "significant_but_small": "Holm p < 0.05 AND CI overlaps [-0.0020, +0.0020]",
+      "inconclusive": "otherwise"
+    },
+    "strata": [
+      "Test_6d",
+      "OOF_Folds4_5_8d",
+      "OOF_plus_Test_26d",
+      "Clean_3d"
+    ]
+  },
+  "v1_pairwise_comparisons": [
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "XGBoost_Exp_A_App1"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "XGBoost_6Cam"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "GRU_6Node_native"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "GRU_6Node_matched"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "GCN_GRU_6Node_native"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "GCN_GRU_6Node_matched"
+    ],
+    [
+      "GRU_6Node_native",
+      "GCN_GRU_6Node_native"
+    ],
+    [
+      "GRU_6Node_matched",
+      "GCN_GRU_6Node_matched"
+    ],
+    [
+      "GRU_6Node_native",
+      "LSTM_6Node_native"
+    ],
+    [
+      "GRU_6Node_matched",
+      "LSTM_6Node_matched"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "SARIMA"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "RandomForest"
+    ],
+    [
+      "XGBoost_Exp_A_App1",
+      "Persistence"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "Persistence"
+    ],
+    [
+      "XGBoost_6Cam",
+      "Persistence"
+    ],
+    [
+      "RandomForest",
+      "Persistence"
+    ],
+    [
+      "SARIMA",
+      "Persistence"
+    ],
+    [
+      "GRU_6Node_native",
+      "Persistence"
+    ],
+    [
+      "GRU_6Node_matched",
+      "Persistence"
+    ],
+    [
+      "LSTM_6Node_native",
+      "Persistence"
+    ],
+    [
+      "LSTM_6Node_matched",
+      "Persistence"
+    ],
+    [
+      "GCN_GRU_6Node_native",
+      "Persistence"
+    ],
+    [
+      "GCN_GRU_6Node_matched",
+      "Persistence"
+    ],
+    [
+      "XGBoost_Exp_A_App1",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "XGBoost_Exp_B_App1_App2",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "XGBoost_6Cam",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "RandomForest",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "SARIMA",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "GRU_6Node_native",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "GRU_6Node_matched",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "LSTM_6Node_native",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "LSTM_6Node_matched",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "GCN_GRU_6Node_native",
+      "TimeOfDay_Profile"
+    ],
+    [
+      "GCN_GRU_6Node_matched",
+      "TimeOfDay_Profile"
+    ]
+  ],
+  "v2_extended_pairwise_comparisons": [
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "XGBoost_Exp_A_App1"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "XGBoost_6Cam"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "GRU_6Node_native"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "GRU_6Node_matched"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "GCN_GRU_6Node_native"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "GCN_GRU_6Node_matched"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_native",
+        "GCN_GRU_6Node_native"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_matched",
+        "GCN_GRU_6Node_matched"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_native",
+        "LSTM_6Node_native"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_matched",
+        "LSTM_6Node_matched"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "SARIMA"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "RandomForest"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_A_App1",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_6Cam",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "RandomForest",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "SARIMA",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_native",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_matched",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_native",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered (also P1 requested)"
+    },
+    {
+      "pair": [
+        "GCN_GRU_6Node_native",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GCN_GRU_6Node_matched",
+        "Persistence"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_A_App1",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_Exp_B_App1_App2",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "XGBoost_6Cam",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "RandomForest",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "SARIMA",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_native",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GRU_6Node_matched",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_native",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GCN_GRU_6Node_native",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "GCN_GRU_6Node_matched",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "v1_pre_registered"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "XGBoost_Exp_B_App1_App2"
+      ],
+      "origin_label": "post-hoc extension"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "XGBoost_6Cam"
+      ],
+      "origin_label": "post-hoc extension"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "SARIMA"
+      ],
+      "origin_label": "post-hoc extension"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "RandomForest"
+      ],
+      "origin_label": "post-hoc extension"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "GCN_GRU_6Node_matched"
+      ],
+      "origin_label": "post-hoc extension"
+    },
+    {
+      "pair": [
+        "LSTM_6Node_matched",
+        "GRU_6Node_matched"
+      ],
+      "origin_label": "post-hoc extension (reversed orientation of v1 pair #10)"
+    },
+    {
+      "pair": [
+        "Persistence",
+        "TimeOfDay_Profile"
+      ],
+      "origin_label": "post-hoc extension (reconciles 12th non-TimeOfDay model)"
+    }
+  ],
+  "holm_families": {
+    "v1_original_m": 34,
+    "v2_extended_unique_m": 40,
+    "a3_ablation_m": 16
+  },
+  "a3_ablation": {
+    "registration_label": "pre-registered in v2",
+    "protocol": "Protocol_X_68_matched_features_fixed_base_no_retuning",
+    "fixed_base_hp": {
+      "batch_size": 32,
+      "dropout": 0.1,
+      "epochs": 80,
+      "learning_rate": 0.005,
+      "node_hidden": 16,
+      "patience": 15,
+      "rnn_hidden": 48,
+      "weight_decay": 0.0005
+    },
+    "fixed_epochs": 29,
+    "physical_block_source": "README.md:71-75 (Cam 1-2=App1, Cam 3-4=App2, Cam 5-6=App3); zero cross-approach topology in repo",
+    "physical_block_edges_1idx": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "oversmoothing_diagnostics": [
+      "across_node_var",
+      "across_node_var_per_dim",
+      "dirichlet_energy_complete",
+      "dirichlet_energy_adj",
+      "mean_node_cosine_sim"
+    ],
+    "variants": {
+      "A3_GRU_Only_ref": {
+        "arch_type": "gru_only",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "identity",
+        "factor_changed": "no_graph_reference"
+      },
+      "A3_Depth1_Corr_Base": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "corr_clipped",
+        "factor_changed": "base"
+      },
+      "A3_Depth2_Corr": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 2,
+        "use_residual": false,
+        "adj_type": "corr_clipped",
+        "factor_changed": "depth_1_to_2"
+      },
+      "A3_Depth3_Corr": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 3,
+        "use_residual": false,
+        "adj_type": "corr_clipped",
+        "factor_changed": "depth_1_to_3"
+      },
+      "A3_Res1_Corr": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": true,
+        "adj_type": "corr_clipped",
+        "factor_changed": "residual_false_to_true"
+      },
+      "A3_Res2_Corr": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 2,
+        "use_residual": true,
+        "adj_type": "corr_clipped",
+        "factor_changed": "depth_2_plus_residual"
+      },
+      "A3_Adj_Identity": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "identity",
+        "factor_changed": "adj_corr_to_identity"
+      },
+      "A3_Adj_PhysicalBlock": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "physical_block",
+        "factor_changed": "adj_corr_to_physical_block"
+      },
+      "A3_Adj_UniformFC": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "uniform_fc",
+        "factor_changed": "adj_corr_to_uniform_fc"
+      },
+      "A3_Adj_Learned": {
+        "arch_type": "gcn_gru",
+        "n_gcn_layers": 1,
+        "use_residual": false,
+        "adj_type": "learned",
+        "factor_changed": "adj_corr_to_learned_symmetric_l1"
+      }
+    },
+    "pairwise_comparisons": [
+      [
+        "A3_Depth2_Corr",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Depth3_Corr",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Res1_Corr",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Res2_Corr",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Adj_Identity",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Adj_PhysicalBlock",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Adj_UniformFC",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Adj_Learned",
+        "A3_Depth1_Corr_Base"
+      ],
+      [
+        "A3_Depth1_Corr_Base",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Depth2_Corr",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Depth3_Corr",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Res1_Corr",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Res2_Corr",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Adj_PhysicalBlock",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Adj_UniformFC",
+        "A3_GRU_Only_ref"
+      ],
+      [
+        "A3_Adj_Learned",
+        "A3_GRU_Only_ref"
+      ]
+    ]
+  },
+  "p7_sliding_learning_curve": {
+    "registration_label": "pre-registered in v2 (replaces confounded expanding-from-start interpretation)",
+    "windows_last_n_days": [
+      14,
+      21,
+      28,
+      34
+    ],
+    "models": [
+      "XGBoost_Exp_B_App1_App2",
+      "GRU_6Node_matched",
+      "LSTM_6Node_matched",
+      "GCN_GRU_6Node_matched"
+    ]
+  },
+  "p6_tuning_sensitivity": {
+    "registration_label": "exploratory sensitivity approved by user (N=6 remains primary)",
+    "n_trials_enlarged": 24,
+    "search_sampler_seed": 42,
+    "models": [
+      "XGBoost_Exp_B_App1_App2",
+      "XGBoost_6Cam",
+      "GRU_6Node_matched",
+      "LSTM_6Node_matched"
+    ],
+    "search_spaces_n24": {
+      "XGBoost": [
+        {
+          "n_estimators": 80,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 250,
+          "max_depth": 3,
+          "learning_rate": 0.08,
+          "subsample": 0.7,
+          "colsample_bytree": 0.7
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.9,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 5,
+          "learning_rate": 0.03,
+          "subsample": 0.9,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "subsample": 0.9,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.1,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "subsample": 0.8,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 80,
+          "max_depth": 6,
+          "learning_rate": 0.1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 80,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.8,
+          "colsample_bytree": 0.7
+        },
+        {
+          "n_estimators": 250,
+          "max_depth": 4,
+          "learning_rate": 0.1,
+          "subsample": 0.9,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 80,
+          "max_depth": 5,
+          "learning_rate": 0.03,
+          "subsample": 0.9,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 250,
+          "max_depth": 5,
+          "learning_rate": 0.05,
+          "subsample": 0.9,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 120,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "subsample": 0.7,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "subsample": 0.7,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "subsample": 0.8,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 250,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "subsample": 0.9,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "subsample": 0.9,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 6,
+          "learning_rate": 0.1,
+          "subsample": 0.8,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 120,
+          "max_depth": 3,
+          "learning_rate": 0.08,
+          "subsample": 0.8,
+          "colsample_bytree": 0.7
+        },
+        {
+          "n_estimators": 250,
+          "max_depth": 3,
+          "learning_rate": 0.1,
+          "subsample": 0.7,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 200,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.8,
+          "colsample_bytree": 1.0
+        },
+        {
+          "n_estimators": 120,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8
+        },
+        {
+          "n_estimators": 150,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "subsample": 0.7,
+          "colsample_bytree": 0.7
+        }
+      ],
+      "DL": [
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0001,
+          "dropout": 0.2,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.005,
+          "weight_decay": 0.001,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 32,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.005,
+          "weight_decay": 0.0005,
+          "dropout": 0.1,
+          "node_hidden": 16,
+          "rnn_hidden": 48,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0001,
+          "dropout": 0.3,
+          "node_hidden": 16,
+          "rnn_hidden": 16,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.003,
+          "weight_decay": 0.001,
+          "dropout": 0.3,
+          "node_hidden": 16,
+          "rnn_hidden": 16,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.003,
+          "weight_decay": 0.001,
+          "dropout": 0.1,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.001,
+          "dropout": 0.2,
+          "node_hidden": 16,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.001,
+          "weight_decay": 0.005,
+          "dropout": 0.2,
+          "node_hidden": 16,
+          "rnn_hidden": 32,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.001,
+          "weight_decay": 0.001,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 32,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0005,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 16,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.005,
+          "weight_decay": 0.005,
+          "dropout": 0.1,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.005,
+          "weight_decay": 0.0005,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 32,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.001,
+          "weight_decay": 0.001,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0005,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 16,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0001,
+          "dropout": 0.1,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.003,
+          "weight_decay": 0.0005,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.005,
+          "weight_decay": 0.0001,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 32,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.001,
+          "weight_decay": 0.0005,
+          "dropout": 0.1,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.003,
+          "weight_decay": 0.0005,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 32,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.005,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 32,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.0005,
+          "dropout": 0.3,
+          "node_hidden": 24,
+          "rnn_hidden": 16,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.002,
+          "weight_decay": 0.001,
+          "dropout": 0.3,
+          "node_hidden": 16,
+          "rnn_hidden": 48,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.001,
+          "weight_decay": 0.0001,
+          "dropout": 0.2,
+          "node_hidden": 24,
+          "rnn_hidden": 16,
+          "batch_size": 32,
+          "epochs": 80,
+          "patience": 15
+        },
+        {
+          "learning_rate": 0.003,
+          "weight_decay": 0.0001,
+          "dropout": 0.3,
+          "node_hidden": 8,
+          "rnn_hidden": 48,
+          "batch_size": 64,
+          "epochs": 80,
+          "patience": 15
+        }
+      ]
+    }
+  }
+}
