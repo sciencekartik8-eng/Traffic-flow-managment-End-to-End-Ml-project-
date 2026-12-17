@@ -32,9 +32,10 @@ def _worktree_blob_oid(rel_path: str) -> str:
 
 
 def test_selection_lock_and_analysis_plan_v1_byte_identical() -> None:
-    """Locks and v1 pre-registered plan must remain byte-identical to their commits."""
+    """Locks and earlier pre-registered plans must remain byte-identical to their commits."""
     assert _worktree_blob_oid("selection_lock.json") == _git_blob_oid("da0b93d", "selection_lock.json")
     assert _worktree_blob_oid("analysis_plan.json") == _git_blob_oid("7ab6149", "analysis_plan.json")
+    assert _worktree_blob_oid("analysis_plan_v2.json") == _git_blob_oid("ef93d68", "analysis_plan_v2.json")
 
 
 def test_verdict_function_4way_toy_cases() -> None:
@@ -130,31 +131,45 @@ def test_gate_non_vacuity_checks_pass() -> None:
 
 
 def test_v2_plan_commit_precedes_outputs_and_identity_matches_gru() -> None:
-    """Once v2 outputs exist, verify commit ordering, output schemas, and Identity == GRU_Only."""
+    """Verify v2/v3 plan commit ordering vs outputs and Identity == GRU_Only."""
     inf_file = PROJECT_ROOT / "results" / "inference_v2" / "pairwise_tests_extended.csv"
-    a3_file = PROJECT_ROOT / "results" / "a3" / "a3_predictions.parquet"
-    if not inf_file.exists() or not a3_file.exists():
-        pytest.skip("v2 inference / A3 outputs not generated yet.")
+    if inf_file.exists():
+        v2_line = subprocess.check_output(
+            ["git", "log", "-n", "1", "--format=%H %ct", "--", "analysis_plan_v2.json"],
+            cwd=PROJECT_ROOT,
+            text=True,
+        ).strip()
+        assert v2_line, "analysis_plan_v2.json must be committed to git."
+        v2_ts = int(v2_line.split()[1])
+        for p in (
+            inf_file,
+            PROJECT_ROOT / "results" / "inference_v2" / "stratified_verdicts.csv",
+            PROJECT_ROOT / "results" / "inference_v2" / "protocol_xy_side_by_side.csv",
+            PROJECT_ROOT / "results" / "inference_v2" / "per_seed_sensitivity.csv",
+        ):
+            assert p.exists()
+            assert p.stat().st_mtime >= v2_ts - 2, f"{p} predates analysis_plan_v2.json commit!"
 
-    # Verify analysis_plan_v2.json is committed in git and its commit timestamp <= output mtimes
-    commit_line = subprocess.check_output(
-        ["git", "log", "-n", "1", "--format=%H %ct", "--", "analysis_plan_v2.json"],
+    a3_file = PROJECT_ROOT / "results" / "a3" / "a3_predictions.parquet"
+    if not a3_file.exists():
+        pytest.skip("A3 / v3 outputs not generated yet.")
+
+    v3_line = subprocess.check_output(
+        ["git", "log", "-n", "1", "--format=%H %ct", "--", "analysis_plan_v3.json"],
         cwd=PROJECT_ROOT,
         text=True,
     ).strip()
-    assert commit_line, "analysis_plan_v2.json must be committed to git before running experiments."
-    plan_commit_ts = int(commit_line.split()[1])
+    assert v3_line, "analysis_plan_v3.json must be committed to git before running v3 experiments."
+    v3_ts = int(v3_line.split()[1])
     for p in (
-        inf_file,
-        PROJECT_ROOT / "results" / "inference_v2" / "stratified_verdicts.csv",
-        PROJECT_ROOT / "results" / "inference_v2" / "protocol_xy_side_by_side.csv",
-        PROJECT_ROOT / "results" / "inference_v2" / "per_seed_sensitivity.csv",
         a3_file,
         PROJECT_ROOT / "results" / "a3" / "pairwise_tests_a3.csv",
         PROJECT_ROOT / "results" / "a3" / "a3_variant_summary.csv",
+        PROJECT_ROOT / "results" / "a3" / "sliding_window_learning_curve.csv",
+        PROJECT_ROOT / "results" / "inference_v2" / "tuning_sensitivity_n24.csv",
     ):
         assert p.exists(), f"Missing output: {p}"
-        assert p.stat().st_mtime >= plan_commit_ts - 2, f"{p} predates analysis_plan_v2.json commit!"
+        assert p.stat().st_mtime >= v3_ts - 2, f"{p} predates analysis_plan_v3.json commit!"
 
     # Verify Identity adjacency reproduces A3 GRU_Only_matched reference within 1e-6 on Test & OOF
     a3_preds = pd.read_parquet(a3_file)

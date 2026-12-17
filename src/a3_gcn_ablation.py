@@ -28,6 +28,7 @@ from src.benchmark_baselines import HORIZONS, compute_metrics
 from src.equal_protocol import (
     GLOBAL_CONTEXT_COLS,
     _eval_and_format_predictions,
+    _summarize_metrics,
     _tab_predict_single,
     build_6cam_engineered_table,
     fit_transform_context_scaler,
