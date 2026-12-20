@@ -39,4 +39,23 @@
 
 ## 3. Step 2 GCN Identity-Adjacency Sanity Gate Record
 
-*(Pending execution after Step 1 plan lock — will be recorded here immediately upon running Step 2.)*
+Executed on 5 expanding Train+Val CV folds × 5 seeds (`[42, 100, 2024, 7, 13]`) after locking `analysis_plan.json` (`7ab6149`):
+
+- **Gate Result:** **PASS (`|ΔMAE| = 0.0 < GRU seed SD = 0.003081`, max per-(fold, seed) difference = `0.0`).** `SpatialGCNGRU(I)` reproduces `TemporalOnlyGRU` bit-for-bit under equivalent seed initialization, proving the GCN implementation itself contains no structural bug (no tensor permutation error, weight-init mismatch, or gradient disconnect).
+- **Verified Architectural Properties:**
+  - Adjacency normalization: Symmetric $D^{-1/2} A D^{-1/2}$ with self-loops set to `1.0`.
+  - Raw correlation minimum (`-0.154243` on 6-Node Train): Clipped below `0.0` (`negative_weights_clipped_to_zero = True`; normalized $\hat{A}$ range `[0.0000, 0.4701]`).
+  - Residual / skip path: `False` (`None`).
+  - Number of GCN layers: `1` (`SpatialGCNGRU.gcn_lin`).
+- **Means across 5 folds × 5 seeds:** `GRU_Only_6Node_Gate = 0.057158` (`seed SD = 0.003081`), `GCN_GRU_6Node_IdentityGate = 0.057158`.
+
+
+## 4. Part G: Gate Non-Vacuity Verification
+
+Verified on canonical Train batch (`B=64, T=5, V=6, F=2`) across both native `SpatialGCNGRU` and matched `AblationGCNGRUNet`:
+
+- **Forward hook execution:** `SpatialGCNGRU.gcn_lin` executed `2` times (eval + train); `AblationGCNGRUNet.gcn_layers[0]` executed `1` time on eval.
+- **Non-zero gradients after `loss.backward()`:** `native_gcn_weight_grad_norm = 0.117205`, `native_gcn_bias_grad_norm = 0.126978`, `matched_ablation_gcn_weight_grad_norm = 0.075921`.
+- **Per-node linear equivalence under $A = I_6$:** `max |gcn_lin(I @ x) - node_proj(x)| = 0.00e+00`, `max |pred_gcn(I) - pred_gru| = 0.00e+00` (native) and `0.00e+00` (matched). Hence the `0.0` Step 2 gate delta holds for a structural algebraic reason ($I_6 X = X$), not because GCN was bypassed.
+- **Non-trivial prediction change when swapping $I_6 \to \hat{A}_{\text{corr}}$:** fixed-batch `mean |Delta y_hat| = 0.062045` (`max = 0.279524`) for native, and `0.038916` (`max = 0.162448`) for matched.
+- **Physical Approach-Block Topology Check:** Documented intersection schema in `README.md:71-75` maps `Cam 1-2 -> Approach 1`, `Cam 3-4 -> Approach 2`, `Cam 5-6 -> Approach 3`; zero cross-approach topology file or diagram exists in the repository.

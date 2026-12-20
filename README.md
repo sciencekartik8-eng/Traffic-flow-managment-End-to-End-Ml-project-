@@ -1,8 +1,8 @@
-# Short-Term Urban Traffic Density and Congestion Prediction with Route Decision Support
+# Short-Term Urban Traffic Queue-Density Forecasting: Leakage-Aware Benchmark & Spatial Ablation
 
 > **MSc Research Project** *(Repository Title: Indian Urban Traffic Flow Prediction & Dynamic Route Optimization)*
 >
-> **Current Implemented Scope:** Short-term, multi-horizon (`15`, `30`, `45`, and `60` minutes ahead) urban traffic queue-density forecasting on an Indian signalized intersection using machine learning, deep learning, spatial feature ablation, and historical-only sensor reliability detection. Illustrative congestion-level mapping and route decision-support prototypes exist in the repository (`src/traffic_service.py`, `app.py`) and are explicitly separated from the validated forecasting experiments.
+> **Current Implemented Scope:** Short-term, multi-horizon (`15`, `30`, `45`, and `60` minutes ahead) queue-density forecasting on a single Indian signalized intersection using a leakage-free pipeline, selection-clean 5-fold blocked CV (locked `SARIMA` headline at `0.0394` Full Test MAE), pre-registered equal-protocol benchmarking (`Protocol X/Y`), single-factor GCN ablations (`A3` negative spatial result), **per-camera predictability auditing (`Part T`: `Cam1_Queue` high-SNR signal hidden inside `Approach1_Queue`)**, and a **54-cell synthetic 1-second fault-injection study (`Part F` / `v6` non-circular 9-day detector & false-alarm budget audit)** alongside separate `Dec 08` real-fault re-evaluation and `56/56` passing `pytest` invariants. An unvalidated FastAPI/Streamlit serving and 4-node synthetic Dijkstra routing prototype (`src/traffic_service.py`, `app.py`) is separated into `Appendix B` and excluded from evaluated research claims.
 
 ---
 
@@ -18,11 +18,12 @@
 9. [Deep Learning Experiments (Stages 2.8 and 2.9)](#h-deep-learning-experiments)
 10. [Spatial Feature Ablation (Stage 2.5)](#i-spatial-feature-ablation)
 11. [Sensor Reliability and Data-Quality Investigation (Stages 2.6, 2.7, 2.7.2)](#j-sensor-reliability-and-data-quality-investigation)
-12. [Current Best Results (Primary Benchmark)](#k-current-best-results)
-13. [Research Limitations](#l-research-limitations)
-14. [Current Project Status and Future Work](#m-current-project-status-and-future-work)
-15. [Research Papers Reviewed](#research-papers-reviewed)
-16. [Repository Structure and Reproducibility](#repository-structure-and-reproducibility)
+12. [Selection-Clean Headline Results & Claims Summary](#k-selection-clean-headline-results--claims-summary)
+13. [Pre-Registered v4–v6 Extensions (Camera Targets, Fault Injection & Cleanup)](#k2-pre-registered-v4--v5--v6-extensions-camera-targets-synthetic-faults--cleanup)
+14. [Research Limitations & Fair-Comparison Disclosures](#l-research-limitations--fair-comparison-disclosures)
+15. [Current Project Status and Future Work](#m-current-project-status-and-future-work)
+16. [Research Papers Reviewed](#research-papers-reviewed)
+17. [Repository Structure and Reproducibility](#repository-structure-and-reproducibility)
 
 ---
 
@@ -50,11 +51,12 @@ Our primary dataset measures **queue density** and **stop density** extracted fr
 | 2 | Build a leakage-free, timestamp-aligned time-series forecasting dataset | **Completed** |
 | 3 | Predict future `Approach1_Queue` density at `15`, `30`, `45`, and `60`-minute horizons | **Completed** |
 | 4 | Benchmark traditional machine learning models (`Persistence`, `Ridge`, `Random Forest`, `XGBoost`) | **Completed** |
-| 5 | Evaluate recurrent (`GRU`) and graph-based (`GCN-GRU`) neural architectures | **Completed** |
-| 6 | Investigate spatial relationships across intersection approaches via feature ablation | **Completed** |
-| 7 | Audit all raw telemetry files for sensor freezes and data-quality anomalies | **Completed** |
-| 8 | Develop and test a historical-only sensor freeze detector and paired-camera fallback | **Completed (Initial Evaluation)** |
-| 9 | Validate congestion estimation and city-wide route decision support | **In Progress / Planned** |
+| 5 | Evaluate recurrent (`LSTM`, `GRU`) and graph (`GCN-GRU`) models under equal protocols & `A3` ablations | **Completed** (`negative spatial result`) |
+| 6 | Test cross-approach spatial features (`Exp A/B/C`, `XGB_6Cam` vs `OwnCam`) & graph adjacency | **Completed** (`inconclusive / not supported`) |
+| 7 | Audit all 40 raw telemetry files & forecast individual `Cam 1–6` targets (`Part T`) | **Completed** (`Cam1_Queue` beats Persistence, masked in `Approach1_Queue`) |
+| 8 | Evaluate 54-cell synthetic 1s fault injection (`Part F`) & 9-day non-circular detectors (`v6`) | **Completed** (helps `dropout`/`stuck_zero`; hurts `freeze`/`noise`; `D3`/`OR` exceed `10%` FA budget) |
+| 9 | Re-evaluate real `Dec 08` fallback under current `Protocol X` (`XGBoost_6Cam`, `n=1` day) | **Completed** (`0.03170 -> 0.03162`, null gain; superseded 38-feat claim not supported) |
+| 10 | Validate congestion estimation and city-wide route decision support | **Unvalidated Prototype** (`Appendix B`, deferred) |
 
 ---
 
@@ -77,10 +79,10 @@ The intersection has **3 approaches** monitored by **6 cameras** (2 pole-mounted
 ![Dataset and Camera-to-Approach Structure](reports/academic_summary/figures/02_dataset_camera_layout.png)
 
 ### Empirical Camera-Correlation Finding
-On the 34 clean Train+Validation days (`2020-09-12` to `2020-11-28`), paired cameras do not behave identically across approaches:
-- **Approach 2 (`Cam 3` & `Cam 4`)**: Strongly correlated (`r = 0.8260` for Queue, `0.8255` for Stop).
-- **Approach 3 (`Cam 5` & `Cam 6`)**: Moderately correlated (`r = 0.4036` for Queue, `0.3085` for Stop).
-- **Approach 1 (`Cam 1` & `Cam 2`)**: Weakly correlated (`r = 0.1403` for Queue, `0.0419` for Stop), reflecting front-facing vs. back-facing directional asymmetry. Averaging `(Cam1 + Cam2)/2` therefore discards within-approach directional detail, motivating our 6-node vs. 3-node spatial experiment in Stage 2.8.
+Paired cameras do not behave identically across approaches (`r = 0.1403` Queue / `0.0419` Stop on the `3` Clean Test days; `r = 0.2590` all-day across `Train+Val` in `results/camera_targets/descriptive_camera_diagnostics.csv`, rising to `0.5594–0.6121` in morning/midday and falling to `0.3416` in evening):
+- **Approach 2 (`Cam 3` & `Cam 4`)**: Strongly correlated (`r = 0.8260` Queue, `0.8255` Stop).
+- **Approach 3 (`Cam 5` & `Cam 6`)**: Moderately correlated (`r = 0.4036` Queue, `0.3085` Stop).
+- **Approach 1 (`Cam 1` & `Cam 2`)**: Weakly correlated (`r = 0.1403` Clean Test / `0.2590` Train+Val), mixing high-SNR `Cam1_Queue` (`SNR = 2.375`) with noisier `Cam2_Queue` (`SNR = 0.837`)—verified directly in `Part T` (`results/camera_targets/`).
 
 ---
 
@@ -154,7 +156,7 @@ Raw 1s Delhi CSVs (40 Days, 12 Channels)
                        Congestion LOS & Route Decision Support (app.py, traffic_service.py)
 ```
 
-![Project Workflow](reports/academic_summary/figures/01_project_workflow.png)
+![Project Workflow (v2.7)](results/figures/v2.7/workflow_diagram_v27.png)
 
 ---
 
@@ -166,11 +168,19 @@ All forecasting models are evaluated via `python -m src.run_evaluation` on the *
 2. **Statistical Time-Series (`SARIMA`):** `SARIMAX(2,0,1)(1,0,0,60)` implemented in `src/models/train_sarima.py`, fitted **strictly on Train+Val** (`2,040` interim observations) and evaluated via causal rolling Kalman state filtering (`.extend()`) at each Test forecast origin without refitting parameters on Test.
 3. **Tabular Machine Learning (`src/benchmark_baselines.py` & `src/stage2_5_ablation.py`):** `Ridge` (`StandardScaler` + `Ridge`), `RandomForest`, and `XGBoost` (`38` features across all 3 approaches), plus spatial ablations `XGBoost_Exp_A_App1` (`18` features) and `XGBoost_Exp_B_App1_App2` (`28` features). All tune hyperparameters strictly on `Train -> Val` and refit on `Train + Val` (`1,632` rows).
 
-### Verified Unified Comparison (Reproduced Run `eval_20261214_002821_b3e854` — Full 6-Day Test Set, 288 Rows, Mean Across 4 Horizons)
+### Selection-Clean Blocked CV Headline & Equal-Protocol Summary (`selection_lock.json`, `docs/a3_and_inference_patch.md`)
+
+An internal audit (`AUDIT.md`) established that the earlier reproducible evaluation (`eval_20261214_002821_b3e854`) selected `XGBoost_Exp_B_App1_App2` (`0.0308` Full Test MAE) by ranking models directly on the `288`-row Test set and trained tabular vs. neural models on unequal row counts and features (`COMPARISON_AUDIT.md`). Under the **A1 selection-clean 5-fold expanding blocked CV protocol** over the `34` Train+Validation days (`results/cv_selection_summary.csv`), **`SARIMA` (`0.0429 ± 0.0115` CV MAE)** won overall and was locked in `selection_lock.json` (`da0b93d`) prior to holdout testing, achieving **`0.0394` Full Test MAE** (`95%` day-block CI `[0.0344, 0.0455]`, `0.0540` RMSE, `6.90%` WMAPE, `7.47%` sMAPE; `Clean_Days_3d = 0.0415`, `Anomalous_Days_3d = 0.0374`; `results/final_test_eval.csv`).
+
+Under pre-registered **Protocol X (`34d` equal refit, `68` matched features, `N=6` random-search trials, `5` seeds)** (`results/inference_v2/protocol_xy_side_by_side.csv`), tree ensembles and matched LSTM sit close statistically: `XGBoost_6Cam` achieves `0.0314 ± 0.0007` (`0.0307` ens), `XGBoost_Exp_B_App1_App2` `0.0315 ± 0.0002` (`0.0314` ens), `RandomForest` `0.0364 ± 0.0004` (`0.0362` ens), `LSTM_6Node_matched` `0.0377 ± 0.0033` (`0.0354` ens), and `SARIMA` `0.0394`, while `Persistence` (`0.0464`) beats `TimeOfDay_Profile` (`0.0753`). Under whole-day block bootstrap inference (`Holm m=40`), `LSTM_6Node_matched` vs. `XGBoost_Exp_B_App1_App2` is **inconclusive** across all main strata (`26d`: `+0.00181`, `p=0.853`; `Folds 4–5`: `-0.00098`, `p=1.0`; `Test 6d`: `+0.00403`, `p=1.0`), refuting any blanket claim that XGBoost beats all deep learning models.
+
+### Historical Reference Only: Earlier Test-Selected Run (`eval_20261214_002821_b3e854` — Superseded for Selection)
+
+*(Retained below solely for audit traceability with `AUDIT.md` and `evaluation_report.md`; **do not cite as primary winner**.)*
 
 | Model | Family | Seeds | Full Test MAE | Full Test RMSE | Full Test WMAPE (%) | Full Test sMAPE (%) | Clean Days (`144`) MAE |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **`XGBoost_Exp_B_App1_App2`** | GBDT (Ablation) | 1 | **0.0308** | **0.0410** | **5.38** | **5.90** | **0.0299** |
+| `XGBoost_Exp_B_App1_App2` *(Test-selected)* | GBDT (Ablation) | 1 | 0.0308 | 0.0410 | 5.38 | 5.90 | 0.0299 |
 | `XGBoost_Exp_A_App1` | GBDT (Ablation) | 1 | 0.0314 | 0.0423 | 5.49 | 5.98 | 0.0315 |
 | `XGBoost` (All 3 Apps) | GBDT (Stage 2) | 1 | 0.0328 | 0.0427 | 5.74 | 6.30 | 0.0308 |
 | `RandomForest` | Tree Ensemble | 1 | 0.0357 | 0.0464 | 6.25 | 6.96 | 0.0320 |
@@ -210,11 +220,10 @@ All forecasting models are evaluated via `python -m src.run_evaluation` on the *
 | | 45m (`target_h3`) | **0.0367** | **0.0467** | **6.42** | **7.06** |
 | | 60m (`target_h4`) | **0.0430** | **0.0545** | **7.54** | **8.20** |
 
-**Key Takeaway:** `XGBoost_Exp_B_App1_App2` (`0.0308` mean MAE) and `XGBoost` (`0.0328`) are strongest overall, while causal rolling `SARIMA` (`0.0394` mean MAE) outperforms `Persistence` (`0.0464`), `Ridge` (`0.0538`), and all neural architectures.
+**Key Takeaway (Updated):** **`SARIMA` (`0.0394` Full Test MAE)** is the selection-clean CV-locked headline (`results/final_test_eval.csv`), while `XGBoost_Exp_B_App1_App2` (`0.0308` under historical single-Val tuning; `0.0332` under descriptive CV tuning) is retained strictly as an engineering bundle choice. Under equal Protocol X (`docs/a3_and_inference_patch.md`), `XGBoost` beats matched `GRU`/`GCN_GRU` on `26d`/`Test_6d` (though inconclusive on `Folds 4–5`), whereas `XGBoost` vs. `LSTM_6Node_matched` is **inconclusive** across all strata.
 
-![Model Comparison](results/figures/model_comparison_mae.png)
-![Horizon Error Comparison](results/figures/multi_horizon_degradation.png)
-![Stage Comparison Metrics](results/figures/stage_comparison_metrics.png)
+![Model Comparison (Selection-Clean & Protocol X)](results/figures/v2.7/model_comparison_mae.png)
+![Horizon Error Comparison (Protocol X)](results/figures/v2.7/multi_horizon_degradation.png)
 
 ---
 
@@ -226,12 +235,14 @@ Implemented in `src/models/train_lstm.py`, `src/stage2_8_spatial_models.py`, and
 2. **GRU-Only (`TemporalOnlyGRU`):** Identical preprocessing, capacity, and training protocol with `GRU(hidden=32)`.
 3. **GCN-GRU (`SpatialGCNGRU`):** Adds a 1-layer Graph Convolutional Network ($\text{ReLU}(\hat{A} X_t W_g + b_g)$) before the GRU, using a symmetric normalized Pearson correlation adjacency matrix $\hat{A}$ estimated **strictly on Train data** (self-loops `1.0`, negative edges clipped to `0.0`).
 
-### Controlled 3-Seed Neural Network Comparison (Mean ± Std Across Seeds `[42, 100, 2024]`)
+### Historical Native 28-Day Neural Comparison vs. Superseded Test-Selected References (`eval_20261214_002821_b3e854`)
+
+*(Note: Under equal `Protocol X` in `results/inference_v2/protocol_xy_side_by_side.csv`, matching `68` features & `34` days improves `LSTM_6Node_matched` to **`0.0377 ± 0.0033`** [`0.0354` ens] vs. `SARIMA` `0.0394` and `XGBoost_Exp_B` `0.0315`—rendering `XGBoost` vs. `LSTM_6Node_matched` inconclusive across all strata.)*
 
 | Model | Full Test (`288`) MAE | Clean Days (`144`) MAE | Full Test WMAPE (%) | Clean Days WMAPE (%) |
 |---|---:|---:|---:|---:|
-| **XGBoost (`Exp_B_App1_App2`)** | **0.0308** | **0.0299** | **5.38** | **5.01** |
-| `SARIMA` (Causal Rolling) | 0.0394 | 0.0415 | 6.90 | 6.94 |
+| `SARIMA` (Causal Rolling — Locked CV Winner) | 0.0394 | 0.0415 | 6.90 | 6.94 |
+| `XGBoost (Exp_B_App1_App2)` *(Historical Test-Selected 34d ref)* | 0.0308 | 0.0299 | 5.38 | 5.01 |
 | `Persistence` | 0.0464 | 0.0526 | 8.12 | 8.81 |
 | `GRU_Only_3Node` (3 seeds) | 0.0533 ± 0.0042 | 0.0469 ± 0.0011 | 9.33 ± 0.73 | 7.85 ± 0.18 |
 | `GRU_Only_6Node` (3 seeds) | 0.0548 ± 0.0049 | 0.0434 ± 0.0024 | 9.58 ± 0.86 | 7.26 ± 0.40 |
@@ -242,9 +253,10 @@ Implemented in `src/models/train_lstm.py`, `src/stage2_8_spatial_models.py`, and
 
 *(Note: Single-seed `seed=42` `GCN_GRU` metrics preserved in `reports/stage2_8_spatial_models/` are `0.0579` Full Test MAE for 6-Node and `0.0618` for 3-Node; the 3-seed mean above puts `LSTM`, `GRU-Only`, and `GCN-GRU` on an identical multi-seed footing.)*
 
-**Key Finding:** On Clean Days, both 6-node recurrent baselines (`LSTM_6Node` `0.0431` and `GRU_Only_6Node` `0.0434`) outperform 3-node averaging, `Persistence` (`0.0526`), `Ridge` (`0.0483`), and `GCN_GRU` (`0.0552`–`0.0568`). Adding correlation-based graph convolution **consistently degraded** accuracy via spatial over-smoothing on this `1,344`-row training set, and `XGBoost` remained substantially stronger than all neural models.
+**Key Finding (`A3` & `A2/A4` Updated Synthesis):** Under the superseded native `28d` setup, `6`-node RNNs led `3`-node RNNs on `Clean_Days_3d` (`3`-node models were excluded from equal protocols, leaving `6-node > 3-node` **untested** under feature/data parity), and `GCN_GRU` trailed `GRU_Only`. However, **equal-protocol and `A3` ablation tests (`results/a3/a3_variant_summary.csv`, `docs/a3_and_inference_patch.md`) refute spatial over-smoothing as the error mechanism**: matching the `68` camera features reduces the pooled `26d` `GRU - GCN_GRU` gap from `-0.00610` (`p=0.008`) to `-0.00032` (`p=1.0`, inconclusive), `Depth 1->3` collapses node variance (`0.1807 -> 0.0017`, cosine `0.9098 -> 0.9933`) without degrading Test MAE (`0.0447 -> 0.0420`), and zero GCN variant outperforms `A3_GRU_Only_ref` on `26d` or `Folds 4–5` (`A3_Adj_Learned` stays near identity, diagonal `0.996–0.998`). Spatial graph structure gives **no demonstrated benefit** over lag-matched temporal models.
 
-![Neural Architecture Comparison](results/figures/neural_architecture_comparison.png)
+![Neural Architecture Comparison (Protocol X & Y)](results/figures/v2.7/neural_architecture_comparison.png)
+![A3 GCN Ablation & Over-Smoothing Diagnostics](results/figures/v2.7/a3_gcn_ablation_oversmoothing.png)
 
 ---
 
@@ -257,13 +269,13 @@ Implemented in `src/stage2_5_ablation.py` and `src/stage2_6_evaluation.py` using
 
 | Experiment | Features | Full Test (`288`) MAE | Clean Days (`144`) MAE | Anomalous Days (`144`) MAE | Full Test WMAPE (%) |
 |---|---:|---:|---:|---:|---:|
-| Exp A (Approach 1 only) | 18 | 0.0314 | 0.0315 | **0.0313** | 5.49 |
-| **Exp B (App 1 + App 2)** | **28** | **0.0308** | **0.0299** | 0.0316 | **5.38** |
-| Exp C (All 3 Approaches) | 38 | 0.0327 | 0.0310 | 0.0344 | 5.72 |
+| Exp A (Approach 1 only, `Train->Val->Refit`) | 18 | 0.0314 | 0.0315 | 0.0313 | 5.49 |
+| Exp B (App 1 + App 2, historical Test-selected ref) | 28 | 0.0308 | 0.0299 | 0.0316 | 5.38 |
+| Exp C (All 3 Approaches — favored on Validation `0.04495`) | 38 | 0.0327 | 0.0310 | 0.0344 | 5.72 |
 
-**Interpretation:** Adding Approach 2 (`Exp B`) improves Clean-Day MAE across all horizons (`0.0315 → 0.0299`), whereas adding Approach 3 (`Exp C`) degrades Full-Test performance (`0.0327` MAE), largely because `Approach 3` (`Dec 8`) and `Approach 2` (`Dec 19`) experience raw sensor freezes in the test split.
+**Interpretation (Updated):** Although `Exp B` (`0.0308` Full Test / `0.0299` Clean) scored lower than `Exp A` (`0.0314` / `0.0315`) under historical Test selection (largely because `Exp B` omits `Approach 3`, whose Camera 6 froze on `Dec 8`), Validation actually favored `Exp C` (`0.04495` vs `0.04556`; `AUDIT.md`). Under pre-registered whole-day block bootstrap inference (`Holm m=40`), **`Exp B` vs. `Exp A`** (`26d`: `-0.00149`, `p=0.210`; `Test 6d`: `-0.00053`, `p=1.0`) and **`Exp B` vs. `XGBoost_6Cam`** (`26d`/`Folds 4–5`/`Test 6d`: `p=1.0`) are **inconclusive**, yielding **no statistical support** that Approach 2 or camera-level tabular features improve accuracy.
 
-![Spatial Feature Ablation](results/figures/spatial_ablation.png)
+![Spatial Feature Ablation (Inconclusive Under Day-Block Inference)](results/figures/v2.7/spatial_ablation.png)
 
 ---
 
@@ -276,38 +288,51 @@ A full 40-day raw-data audit (`src/audit_raw_data_quality.py`) scanned all `40 �
   2. **`2020-12-16` (`Dec16.csv`)**: **All 12 channels** froze simultaneously at **`09:09:20`** (`770.67` min, `85.63%` of the day).
   3. **`2020-12-19` (`Dec19.csv`)**: Approach 2 cameras (`QueueDensity3/4`, `StopDensity3/4`) froze at **`10:19:29`** (`700.52` min, `77.84%` of the day).
 
-![Clean vs Anomalous](results/figures/clean_vs_anomalous.png)
+![Clean vs Anomalous](results/figures/v2.7/clean_vs_anomalous.png)
 ![Sensor Freeze Detection](reports/academic_summary/figures/10_sensor_freeze_detection.png)
 
-### Backward-Looking Freeze Detector & Paired-Camera Fallback (Stages 2.7 & 2.7.2)
-Implemented in `src/stage2_7_reliability.py` and verified in `src/stage2_7_2_correction.py`:
-- **Historical-only detector:** Counts consecutive identical 1-second readings strictly backward ($\le t$) and flags a freeze at the **300th identical sample (`5` minutes)**, using zero future data. It produced **`0` false positives** across all 37 clean days and detected all 3 freezes.
-- **Paired-camera fallback:** When one camera in a pair freezes while its partner is healthy (`2020-12-08`, Cam 6 frozen), the approach uses the healthy partner (`Cam 5`). When **both** cameras freeze (`Dec 16`, `Dec 19` App 2), the approach is marked `NaN` (unavailable) and **never silently replaced with zero**.
-- **Corrected Stage 2.7.2 Saved-Model Evaluation** (on the exact `192` non-`NaN` rows: `144` Clean + `48` Dec 8):
-  - **Clean Days (`144`):** Original and fallback predictions remained bit-for-bit identical (`0.03079` MAE).
-  - **December 8 (`48`):** Mean MAE improved from **`0.03913`** to **`0.03793`** (`7.25% → 7.02%` WMAPE).
-  - **Exact 4-Day Subset (`192`):** Mean MAE improved from **`0.03288`** to **`0.03257`** (`5.64% → 5.58%` WMAPE).
+### Backward-Looking Freeze Detector & Paired-Camera Fallback (Historical Stage 2.7/2.7.2 vs. Current Protocol X Re-Evaluation)
+Implemented originally in `src/stage2_7_reliability.py` and `src/stage2_7_2_correction.py`, and re-evaluated under current `Protocol X` (`results/fault_injection/dec08_real_fault_reevaluation.csv`):
+- **Historical 300s detector (`by construction`):** Counted consecutive identical 1s readings strictly backward ($\le t$) with a `300s` threshold, yielding `0` false positives across the 37 clean days (`<= 2s` by construction) and `299s` freeze trigger (`FREEZE_THRESHOLD_SEC - 1` by construction).
+- **Current `Protocol X` Dec 08 Re-Evaluation (`n = 1` real fault day, kept strictly separate from synthetic faults):** Under frozen `Train_28d`-calibrated `OR_Combo` detection (`53,882s` flagged on `QueueDensity6`), paired-camera fallback shifts `XGBoost_6Cam` (`68` feats) negligibly from **`0.03170` to `0.03162`** (`diff = -0.000086`, non-independent origin-level CI `[-0.00116, +0.00080]` spanning zero) and leaves `XGBoost_Exp_B_App1_App2` identical at `0.03629` (Approach 3 excluded).
+- **Superseded Historical Stage 2.7.2 Reference (`38`-feat Stage 2 XGBoost):** Previously shifted `Dec 08` MAE from `0.03913` to `0.03793` (`7.25% -> 7.02%` WMAPE, no CI; `Clean_Days_Exact = 0.03079` for 38-feat `XGBoost` vs `0.0299` for `Exp_B` in `results/evaluation/metrics_summary.csv`). That earlier improvement is **not supported** by the current `Protocol X` model.
 
 ![Camera Fallback Dec 08](reports/academic_summary/figures/11_camera_fallback_dec08.png)
 
-*Note: While promising on single-camera failures, paired-camera failures (`Dec 16`, `Dec 19`) require imputation or fallback model routing (e.g., switching to `Exp A`), and further anomalous days are needed for broader validation.*
+---
+
+## K. Selection-Clean Headline Results & Claims Summary
+
+The **selection-clean CV-locked headline** (`selection_lock.json`, `results/final_test_eval.csv`) is **`SARIMA`** (`0.0429 ± 0.0115` 5-fold CV MAE; **`0.0394` Full Test MAE**, `95%` day-block CI `[0.0344, 0.0455]`, `0.0540` RMSE, `6.90%` WMAPE, `7.47%` sMAPE; `Clean_Days_3d = 0.0415`, `Anomalous_Days_3d = 0.0374`). For reference, descriptive `34d` Protocol X Test scores (`results/inference_v2/protocol_xy_side_by_side.csv`) place `XGBoost_6Cam` (`0.0314 ± 0.0007`), `XGBoost_Exp_B_App1_App2` (`0.0315 ± 0.0002`, CV-tuned `0.0332` single-run; retained strictly as the Appendix B engineering bundle), `RandomForest` (`0.0364 ± 0.0004`), `LSTM_6Node_matched` (`0.0377 ± 0.0033`), and `SARIMA` (`0.0394`) close relative to `6`-day/cross-fold variability. Under `docs/a3_and_inference_patch.md`:
+- **`XGBoost` vs. `GRU/GCN_GRU` (matched):** `XGBoost` wins on `26d`/`Test_6d` (`Holm p <= 0.046`), inconclusive on `Folds 4–5` (`p=1.0`).
+- **`XGBoost` vs. `LSTM_6Node_matched`:** Inconclusive across all main strata (`p >= 0.853`).
+- **`Approach 2` / camera features & `Spatial structure (GCN)`:** Inconclusive / not supported; `"trees gain more from more data"` retired (`P7` sliding curve).
+
+![Actual vs Predicted Trajectories (Protocol X)](results/figures/v2.7/actual_vs_predicted_trajectories.png)
+![Stratified Inference Forest Plot](results/figures/v2.7/a2_a4_stratified_inference_forest.png)
+![P6 & P7 Sensitivity and Learning Curve](results/figures/v2.7/p6_p7_tuning_and_sliding_curve.png)
 
 ---
 
-## K. Current Best Results
+## K2. Pre-Registered `v4 / v5 / v6` Extensions: Camera Targets, Synthetic Faults & Cleanup
 
-The current primary benchmark is **Stage 2.5 Experiment B (`XGBoost`, Approach 1 + Approach 2, `28` features)** evaluated on the untouched chronological Test set (`288` rows):
+Full technical report in [`docs/camera_targets_and_fault_injection.md`](docs/camera_targets_and_fault_injection.md) under `analysis_plan_v4.json` (`de2ac2e`), `analysis_plan_v5.json` (`04c7327`), and `analysis_plan_v6.json` (`8aab046`).
 
-| Horizon | Full Test MAE (`288`) | Full Test RMSE | Full Test WMAPE (%) | Clean Days MAE (`144`) | Anomalous Days MAE (`144`) |
-|---|---:|---:|---:|---:|---:|
-| **15 min (`target_h1`)** | 0.0244 | 0.0344 | 4.26% | 0.0240 | 0.0247 |
-| **30 min (`target_h2`)** | 0.0254 | 0.0352 | 4.44% | 0.0274 | 0.0234 |
-| **45 min (`target_h3`)** | 0.0337 | 0.0433 | 5.90% | 0.0321 | 0.0354 |
-| **60 min (`target_h4`)** | 0.0396 | 0.0510 | 6.93% | 0.0362 | 0.0430 |
-| **Mean Across Horizons** | **0.0308** | **0.0410** | **5.38%** | **0.0299** | **0.0316** |
+1. **Part T (`RQ1`, Camera-Level Targets — `results/camera_targets/`):**
+   - All `7` targets (`Cam1..Cam6_Queue`, `Approach1_Queue`) decisively beat `TimeOfDay_Profile` (`Holm p <= 0.0020`).
+   - Against `Persistence` on `OOF_plus_Test_26d` (`Holm m=8`), **only `Cam1_Queue`** (`SNR = 2.375`) beats Persistence consistently across `XGBoost_OwnCam` (`0.0491`, **`+20.1%` skill**, CI `[+14.1%, +25.4%]`, `p=0.0016`), `XGBoost_6Cam` (`+17.4%`), and `SARIMA` (`+13.8%`), whereas `Approach1_Queue` (`+8.8%` `XGB_OwnCam`, `p=0.294`) and `Cam2_Queue` (`SNR = 0.837`, `p=0.665`) are `inconclusive` (`rq1b_approach_vs_components.csv` diff `-0.1134`, CI `[-0.1825, -0.0528]`). All models are `inconclusive` vs. Persistence on `Test_6d` (`n=6`).
+   - Cross-camera ablation (`XGBoost_6Cam` vs `XGBoost_OwnCam`, `Holm m=7`) is `inconclusive` on `6/7` targets over `26d` (`Cam2` `significant but small` `-0.00393`, `p=0.0056`; `Cam3` flips sign to `significantly worse` `+0.01145` on `Test_6d`).
+2. **Part F (`54`-Cell Fractional Fault Injection) & `v6` 9-Day Non-Circular Detector Audit (`results/fault_injection/`):**
+   - **Non-Circular `Never_Calibrated_9d` Headline (`Val_6d + Clean_Test_3d` under frozen `Train_28d` thresholds):** `OR_Combo` detects `100%` of `dropout` (`0s`), `freeze` (`115s` via `D3`; `D1` `298s` *by construction*), `stuck_zero` (`29s` via `D2` *by construction*), and `noise` (`1s`), `84.3%` of `spike`, and `39.8%` of `drift`. However, **`D3_rolling_var` (`12.04%`, CI `[7.41%, 17.59%]`) and `OR_Combo` (`15.74%`, `[8.33%, 24.07%]`) exceed the `<= 10%` false-alarm budget** (`19.44%` on `Clean_Test_3d`, spread across all 3 days in quiet `07:04–07:31` / `21:39–21:48` channels). Downstream false-alarm MAE cost on healthy days is negligible (`<= +4.53e-5`). (`OOF_20d` is reported as *per-fold out-of-sample, pooled (secondary)* since `14/20` OOF days sit in `TRAIN_28`.)
+   - **Causal Fallback Inference (`OOF_20d`, `Holm m=6`):** Helps significantly on `dropout` (`last_known_good` `-0.01607`, `63.5%` recovery) and `stuck_zero` (`paired_fallback` `-0.01520`, `50.1%` recovery), **hurts significantly on `freeze`** under `paired_fallback` (`+0.00657`, `-71.2%` recovery due to weak `Cam 1–2` `r = 0.1403 / 0.2590`) and on `15m`-smoothed `noise` (`+0.01195..+0.02484`; recovery *undefined*, degradation `~1.3e-4`), and is `practically equivalent` on `drift`/`spike` (recovery *undefined*, degradation `~4.2e-6`).
+3. **Part C Cleanup (`C1` `N=24` Replay, `C3` Banner & `C4` Exploratory Conformal — `results/inference_v4/`):**
+   - **Post-hoc `P6 N=24` Replay (`C1`):** Raw `N=24` predictions were never saved in `results/inference_v2/`; fixed-epoch replay yields `Test_6d` ensemble MAEs of `GRU 0.04188` (logged `0.03860`, `+0.00328`), `LSTM 0.03539` (logged `0.03688`), and `XGB_Exp_B 0.03117` (logged `0.03135`). `"GRU closes much of the gap"` is **not reproduced**; `GRU_6Node_matched_N24` is `significantly worse` than `XGBoost_Exp_B_N24` (`26d`: `+0.00780`, `p=0.0004`), while `LSTM_6Node_matched_N24` remains `inconclusive` (`p >= 0.264`).
+   - **Audit Banner (`C3`):** Prepended disclosure banner at the top of `results/reports/evaluation_report.md`.
+   - **Exploratory Split-Conformal (`C4`, `alpha=0.10`, `960` OOF residuals):** Clean Test coverage `93.1%–99.0%`; under injected 3h `single_cam` `dropout`/`stuck_zero`, `XGBoost_6Cam` coverage drops to `70.8%–86.8%` (`none`) and recovers to `80.6%–95.8%` (`paired_fallback`).
 
-![Actual vs Predicted](results/figures/actual_vs_predicted_trajectories.png)
-![Clean Day Actual vs Predicted](results/figures/clean_day_actual_vs_predicted.png)
+![Per-Camera Skill Plot](results/figures/v2.7/per_camera_skill_plot.png)
+![Fault-Injection Robustness Curve](results/figures/v2.7/fault_injection_robustness_curve.png)
+![v4-v6 Pairwise Differences Forest Plot](results/figures/v2.7/v4_pairwise_forest_plot.png)
 
 **Metric Definitions (on the approximate `0`–`1` density scale):**
 - **MAE (Mean Absolute Error):** Average absolute difference between actual and predicted density.
@@ -329,30 +354,25 @@ The current primary benchmark is **Stage 2.5 Experiment B (`XGBoost`, Approach 1
 ### General Study Limitations
 6. **Single intersection & small sample size:** Only `40` nonconsecutive days (`1,920` valid 15-min rows) from one 3-approach intersection in New Delhi; a `6`-day test set limits statistical power.
 7. **Density-only telemetry & correlation graph edges:** Measures normalized `QueueDensity` and `StopDensity` (not direct counts/speeds), and Pearson correlation edges do not represent verified physical turning movements.
-8. **Unvalidated route optimization:** The downstream route-optimization prototype (`src/traffic_service.py`, `src/api/app.py`, `app.py`) uses a simulated 4-node directed graph and synthetic speed-density coupling; it has **not** been validated against real city-wide travel-time data.
-9. **Limited fallback evidence:** Sensor fallback was quantitatively tested on only one single-camera failure day (`Dec 8`).
+8. **Exceeded detector clean false-alarm budget & fractional grid:** Global `Train_28d`-calibrated `D3_rolling_var` (`12.04%`) and `OR_Combo` (`15.74%`) exceed the `10%` clean false-alarm budget on `Never_Calibrated_9d`; Part F covers a `54`-cell fractional grid (not `216` cells) and `15`-minute averaging masks 1s zero-mean noise. Real freezes (`3` events, `Dec 08` fallback null under current `XGBoost_6Cam`) are never pooled with synthetic results.
+9. **Unvalidated route optimization & `N=24` replay caveat:** The downstream 4-node Dijkstra prototype (`Appendix B`) has never been validated against GPS travel-time data, and raw `N=24` predictions were absent (`"GRU closes gap"` not reproduced on replay).
 
 ---
 
 ## M. Current Project Status and Future Work
 
 ### Completed
-- Dataset exploration, 15-minute resampling, and continuous calendar-grid alignment.
-- Leakage diagnosis and corrected multi-horizon dataset (`1,920 × 42`).
-- Complete-day chronological splitting (`28 / 6 / 6` days).
-- Stage 2 ML benchmarking (`Persistence`, `Ridge`, `Random Forest`, `XGBoost`).
-- Stage 2.5 spatial feature ablation (`Exp A`, `Exp B`, `Exp C`).
-- Stage 2.6 clean vs. anomalous test-day evaluation.
-- Full 40-day raw-data quality audit and Stage 2.7 / 2.7.2 sensor reliability detection & fallback evaluation.
-- Stage 2.8 & 2.9 `GCN-GRU` and multi-seed `GRU-Only` experiments plus architecture/training audit.
-- Stage 3.0 `XGBoost` (`Exp B`) diagnostic and error analysis.
+- Dataset exploration, 15-minute continuous calendar-grid alignment (`1,920 × 42`), and complete-day chronological splitting (`28 / 6 / 6` days).
+- Selection-clean 5-fold blocked CV (`src/model_selection.py`, `selection_lock.json` `da0b93d`) locking `SARIMA` (`0.0394` Full Test MAE), equal protocols `X`/`Y`, and `A3` negative spatial graph ablations.
+- **Part T (`src/part_t_camera_targets.py`, `results/camera_targets/`):** Individual forecasting & persistence skill audits across all `6` cameras + `Approach1_Queue`.
+- **Part F & `v6` (`src/part_f_fault_injection.py`, `src/run_v6_detector_9d.py`, `results/fault_injection/`):** 54-cell fractional 1s synthetic fault injection, non-circular `9`-day detector audit, fallback `Holm` inference, and separate `Dec 08` `Protocol X` re-evaluation.
+- **Part C (`src/part_c_cleanup.py`, `results/inference_v4/`, `results/figures/v2.7/`):** `P6 N=24` replay verdicts, `evaluation_report.md` banner, exploratory split-conformal intervals, `v2.7` dissertation (`Traffic_Flow_Project_Dissertation_Draft_v2.7.docx`), `v2.7` 11-slide deck (`Traffic_Flow_MSc_Presentation_v2.7.pptx`), `CHANGELOG_v2.7.md`, and **`56/56` passing pytest verification**.
 
-### In Progress / Planned
-- Camera-level (`Cam 1` & `Cam 2`) feature engineering in GBDTs to capture front/back asymmetry.
-- Reliability-aware model routing (automatic fallback to Approach-1-only models when auxiliary approaches freeze).
-- Prediction uncertainty estimation (e.g., quantile intervals).
-- Congestion classification and validation of route decision-support (`src/traffic_service.py`, `app.py`).
-- Final MSc dissertation synthesis.
+### Future Work / Deferred (Not Demonstrated)
+- Time-of-day / per-channel variance detector recalibration to bring `D3` & `OR_Combo` under the `10%` false-alarm budget on clean Test tails.
+- Adaptive fault-aware conformal intervals beyond exploratory static OOF residuals.
+- Multi-intersection and multi-season external telemetry.
+- Real Delhi GPS travel-time validation (decoupled `Appendix B` routing prototype remains unvalidated).
 
 ---
 
@@ -412,7 +432,7 @@ All commands execute from the project root using relative paths configured in `c
 │   └── models/                         # LSTM, SARIMA, baseline definitions & Stage 2/2.5/2.8/2.9 runners
 ├── notebooks/                          # Analysis & interactive notebooks (+ legacy/ originals)
 ├── tests/                              # Leakage, dataset, split, benchmark & evaluation tests
-├── docs/                               # folder_structure.md & previous_artifacts_inventory.md
+├── docs/                               # Technical reports (incl. camera_targets_and_fault_injection.md, a3_and_inference_patch.md)
 ├── data/
 │   ├── external/DelhiTrafficDensityDataset/  # 40 raw 1s CSVs (read-only)
 │   ├── interim/                        # Pre-existing parquet + reproduced/delhi_15min_density.parquet
@@ -421,10 +441,13 @@ All commands execute from the project root using relative paths configured in `c
 │   ├── production/                     # Production bundle & production_manifest.json (Train+Val only)
 │   └── evaluation_models/<run_id>/     # Per-run saved Stage 2/SARIMA/NN models & training logs
 ├── results/
+│   ├── camera_targets/                 # Part T per-camera skills, RQ1b/RQ1c & descriptive stats
+│   ├── fault_injection/                # Part F 54-cell faults, v6 9d non-circular audit, Dec 08 re-eval
+│   ├── inference_v4/                   # Part C1 N=24 replay & C4 exploratory conformal intervals
+│   ├── figures/v2.7/                   # Regenerated & v4/v5/v6 publication charts
 │   ├── runs/<run_id>/                  # Self-contained shareable run bundle (config, logs, metrics, figs)
-│   ├── evaluation/                     # Latest synced predictions.parquet & metrics CSV tables
-│   ├── figures/                        # Latest regenerated comparison figures
-│   └── reports/                        # evaluation_report.md
+│   ├── evaluation/                     # Historical synced predictions.parquet & metrics CSV tables
+│   └── reports/                        # evaluation_report.md (with C3 audit disclosure banner)
 ├── logs/                               # Central pipeline.log & per-run <run_id>.log / _events.jsonl
 ├── checkpoints/                        # Preserved pre-restructuring checkpoints (untouched)
 ├── reports/                            # Preserved earlier audit/Stage 2.7/3.0 outputs & figures (untouched)
@@ -474,7 +497,7 @@ python -m streamlit run app.py --server.port 8501
 | `/health` | `GET` | Readiness & artifact/dataset availability (`auto_training_on_startup: false`) | `200` |
 | `/status` | `GET` | Production bundle provenance, dataset date range, and simulated network metadata | `200`, `503` |
 | `/timestamps` | `GET` | List available holdout IST timestamps (optional `?date=YYYY-MM-DD`) | `200`, `404`, `422`, `503` |
-| `/forecast` | `POST` | 15/30/45/60m forecasts + LOS congestion via `observation_timestamp` or 28 `features` | `200`, `404`, `422`, `503` |
+| `/forecast` | `POST` | 15/30/45/60m forecasts + illustrative normalized-density bands via `observation_timestamp` or 28 `features` | `200`, `404`, `422`, `503` |
 | `/route` | `POST` | Forecast-coupled Dijkstra route choice across nodes `A`, `B`, `C`, `D` | `200`, `404`, `422`, `503` |
 
 Example requests:
@@ -502,4 +525,4 @@ curl -X POST http://127.0.0.1:8000/route \
 
 - **Configurable Run & Service Logging (`src/utils/run_logger.py`, `src/utils/service_logger.py`):** Configured under `logging:` in `configs/config.yaml`. Offline runs save `run_config.yaml`, `run_summary.json`, `.log`, and `_events.jsonl` in `logs/` and `results/runs/<run_id>/`. Runtime HTTP requests and failures log non-sensitive metadata (`request_id`, method, path, status, duration, error code) to `logs/api_service.log` and `logs/api_requests.jsonl`.
 - **Preserved Legacy Modules & Outputs:** Raw quality audit (`src/audit_raw_data_quality.py`), Stage 2.7 reliability fallback (`src/stage2_7_reliability.py`, `src/stage2_7_2_correction.py`), Stage 3.0 XGBoost diagnostics (`src/stage3_0_xgboost_diagnostics.py`), prior `.joblib`/`.pt` dumps (`checkpoints/`), and earlier schematic figures (`reports/academic_summary/figures/`) are preserved untouched and cataloged in `docs/previous_artifacts_inventory.md`.
-- **Tests:** `pytest tests/ -v` (`tests/test_pipeline.py`, `tests/test_forecasting_dataset.py`, `tests/test_split_forecasting_dataset.py`, `tests/test_stage2_benchmarks.py`, `tests/test_stage2_8_spatial_models.py`, `tests/test_unified_evaluation.py`, `tests/test_api_and_service.py`).
+- **Tests:** `pytest tests/ -v` (`56/56` passing across `test_pipeline.py`, `test_forecasting_dataset.py`, `test_split_forecasting_dataset.py`, `test_stage2_benchmarks.py`, `test_stage2_8_spatial_models.py`, `test_unified_evaluation.py`, `test_api_and_service.py`, `test_model_selection.py`, `test_equal_protocol.py`, `test_a3_and_inference_v2.py`, and `test_v4_study.py`).

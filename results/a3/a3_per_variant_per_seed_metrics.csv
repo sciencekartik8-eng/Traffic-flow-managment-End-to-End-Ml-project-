@@ -1,0 +1,201 @@
+protocol,split_scope,test_subset,model,model_family,seed,n_days,n_origins,mae,rmse,wmape,smape,evaluation_role
+Protocol_X_A3,OOF_CV,All,A3_Adj_Identity,A3_Ablation,100,20,960,0.04726282503182859,0.06327912345469938,8.361101352548038,9.30879445292793,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Identity,A3_Ablation,13,20,960,0.0469276612324854,0.06398012988053728,8.301294150475751,9.271890204067605,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Identity,A3_Ablation,2024,20,960,0.05126937168841137,0.06710205479985179,9.068750836436976,10.05725092693023,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Identity,A3_Ablation,42,20,960,0.04630797675611528,0.06287334688344723,8.191574150890437,9.16936717714191,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Identity,A3_Ablation,7,20,960,0.04405992556814509,0.05953689773560952,7.794234678108522,8.760990387465242,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Learned,A3_Ablation,100,20,960,0.0462254438659783,0.0630450200920577,8.177773945437522,9.162745246818163,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Learned,A3_Ablation,13,20,960,0.04686912522727342,0.06408558481378643,8.291254108366553,9.286460423252581,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Learned,A3_Ablation,2024,20,960,0.04995419623159981,0.0660668686490464,8.836018814874263,9.832397293145684,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Learned,A3_Ablation,42,20,960,0.04648134356823602,0.062548000407926,8.22213621244602,9.173293882603407,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_Learned,A3_Ablation,7,20,960,0.04450623394038314,0.06030642872883206,7.873533648156546,8.856969229105523,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_PhysicalBlock,A3_Ablation,100,20,960,0.045229304917879104,0.062169622740688324,8.001421111765369,8.946795345843972,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_PhysicalBlock,A3_Ablation,13,20,960,0.046284229217483416,0.0638271986063786,8.188022722622655,9.140646750048317,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_PhysicalBlock,A3_Ablation,2024,20,960,0.04946443030160974,0.067091491964905,8.751880111670612,9.875506753571937,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_PhysicalBlock,A3_Ablation,42,20,960,0.046656740619242326,0.06359801990157857,8.253988546434737,9.216269113786886,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_PhysicalBlock,A3_Ablation,7,20,960,0.044411036018458666,0.06165603728357817,7.856727489762384,8.897528106811318,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_UniformFC,A3_Ablation,100,20,960,0.05003206837533139,0.06548823582142771,8.850947783866529,9.781330491531255,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_UniformFC,A3_Ablation,13,20,960,0.05076170895397998,0.06842945399751277,8.980093928819308,9.917965747749191,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_UniformFC,A3_Ablation,2024,20,960,0.05113610073948846,0.06691532106410972,9.045919669637728,9.96911938515285,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_UniformFC,A3_Ablation,42,20,960,0.05009527988496199,0.06584805784233969,8.861112752061668,9.742684857537409,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Adj_UniformFC,A3_Ablation,7,20,960,0.04834401899069121,0.0642785360469045,8.55218433548811,9.509215337493092,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth1_Corr_Base,A3_Ablation,100,20,960,0.047933417869207566,0.06364009704677734,8.478835725784183,9.450404978726345,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth1_Corr_Base,A3_Ablation,13,20,960,0.04971817654667511,0.06693951395418204,8.794966107630755,9.739862833651927,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth1_Corr_Base,A3_Ablation,2024,20,960,0.05045751707000347,0.06662186425582359,8.92559018959399,9.8396595502811,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth1_Corr_Base,A3_Ablation,42,20,960,0.047338182275919,0.06375284722704884,8.37353349535481,9.251840673364843,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth1_Corr_Base,A3_Ablation,7,20,960,0.04558500145867528,0.06162734014782644,8.06380296202932,9.028962627868424,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth2_Corr,A3_Ablation,100,20,960,0.04777334793293085,0.06272531486297943,8.450774327990164,9.336134097042263,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth2_Corr,A3_Ablation,13,20,960,0.047770723700811146,0.0647595988342459,8.450989104842563,9.359733522777788,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth2_Corr,A3_Ablation,2024,20,960,0.04997563839777293,0.06720812989848748,8.840432594296747,9.8919732421386,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth2_Corr,A3_Ablation,42,20,960,0.05093404508462605,0.0663728297920038,9.009907115317596,9.924523208636657,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth2_Corr,A3_Ablation,7,20,960,0.051699056119212404,0.06684776567946368,9.14582297535416,10.067434272447267,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth3_Corr,A3_Ablation,100,20,960,0.05038861963380841,0.06661472243364935,8.914262009486784,9.769876598833093,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth3_Corr,A3_Ablation,13,20,960,0.05080036550955274,0.06739211566241524,8.987076724232907,9.90693281659796,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth3_Corr,A3_Ablation,2024,20,960,0.053989442248794754,0.0699441750774454,9.550402184647314,10.444058881391786,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth3_Corr,A3_Ablation,42,20,960,0.047830097658308576,0.0643133915481771,8.461634711635103,9.437621535304054,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Depth3_Corr,A3_Ablation,7,20,960,0.05038788385772142,0.06781030560299232,8.913907716863521,9.856037850356895,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_GRU_Only_ref,A3_Ablation,100,20,960,0.04726282503182859,0.06327912345469938,8.361101352548038,9.30879445292793,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_GRU_Only_ref,A3_Ablation,13,20,960,0.0469276612324854,0.06398012988053728,8.301294150475751,9.271890204067605,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_GRU_Only_ref,A3_Ablation,2024,20,960,0.05126937168841137,0.06710205479985179,9.068750836436976,10.05725092693023,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_GRU_Only_ref,A3_Ablation,42,20,960,0.04630797675611528,0.06287334688344723,8.191574150890437,9.16936717714191,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_GRU_Only_ref,A3_Ablation,7,20,960,0.04405992556814509,0.05953689773560952,7.794234678108522,8.760990387465242,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res1_Corr,A3_Ablation,100,20,960,0.04951369279854096,0.06445874659057893,8.759254077927999,9.614454658104599,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res1_Corr,A3_Ablation,13,20,960,0.04663038814641482,0.06236825279313672,8.248932863049935,9.163927154880687,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res1_Corr,A3_Ablation,2024,20,960,0.04755654194336455,0.06294461610655333,8.412733128611977,9.31590280102673,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res1_Corr,A3_Ablation,42,20,960,0.0508445831138962,0.06647663836518856,8.994158027930162,9.939982655460886,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res1_Corr,A3_Ablation,7,20,960,0.05136481161236518,0.06601858528416678,9.086942867091341,10.01738334734153,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res2_Corr,A3_Ablation,100,20,960,0.04782127521647883,0.06406120972421057,8.45933785643925,9.447177821550994,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res2_Corr,A3_Ablation,13,20,960,0.047774069474353795,0.06597475797840882,8.451027169013384,9.440731738896908,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res2_Corr,A3_Ablation,2024,20,960,0.050979876917977784,0.06735030763205135,9.017846280936771,9.998482403389481,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res2_Corr,A3_Ablation,42,20,960,0.053158260650819425,0.0692310692274142,9.402792699155448,10.408248922106864,cv_oof_descriptive
+Protocol_X_A3,OOF_CV,All,A3_Res2_Corr,A3_Ablation,7,20,960,0.04774799776988738,0.06351919291062433,8.446293179092484,9.322168392453225,cv_oof_descriptive
+Protocol_X_A3,Test,All,A3_Adj_Identity,A3_Ablation,100,6,288,0.06348869243326287,0.08488212790190267,11.105973517577945,12.892018198091325,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Identity,A3_Ablation,100,3,144,0.04333507414493296,0.05513206330081942,7.251173107232294,7.825061513558304,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Identity,A3_Ablation,100,3,144,0.08364231072159277,0.10656163491415932,15.328258093333272,17.95897488262434,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Identity,A3_Ablation,13,6,288,0.049007119261659675,0.06600695157903157,8.572408629706828,9.567685314597945,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Identity,A3_Ablation,13,3,144,0.03800335557510456,0.048698573756622905,6.358198830533905,6.82660127076992,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Identity,A3_Ablation,13,3,144,0.060010882948214814,0.0796222164009959,10.997518004331283,12.30876935842597,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Identity,A3_Ablation,2024,6,288,0.047431815402685776,0.06500809547734518,8.296327437376833,9.255706269026522,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Identity,A3_Ablation,2024,3,144,0.035530004029472664,0.04534240113516751,5.944359958633531,6.350034528183034,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Identity,A3_Ablation,2024,3,144,0.059333626775898866,0.07991387890044951,10.872688312052894,12.161378009870011,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Identity,A3_Ablation,42,6,288,0.04633218262137638,0.06477481226051562,8.103749862911588,9.104870925218453,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Identity,A3_Ablation,42,3,144,0.03575983095086283,0.0454225343447815,5.982359684248818,6.4261898203566945,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Identity,A3_Ablation,42,3,144,0.056904534291889936,0.07952348591399151,10.427478125738462,11.78355203008021,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Identity,A3_Ablation,7,6,288,0.0407660331370102,0.05368379819765165,7.130758903027079,7.8102830275656485,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Identity,A3_Ablation,7,3,144,0.03213500562641356,0.04077366099596374,5.376402169839534,5.727389901674973,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Identity,A3_Ablation,7,3,144,0.04939706064760685,0.06402784815886248,9.052285530281589,9.893176153456324,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Learned,A3_Ablation,100,6,288,0.055569188255402774,0.07236246246202338,9.720332522569459,10.993015685857909,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Learned,A3_Ablation,100,3,144,0.040251704346802496,0.05044779599177482,6.734959571497354,7.235030585384544,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Learned,A3_Ablation,100,3,144,0.07088667216400306,0.0889943109749531,12.99038950240176,14.751000786331275,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Learned,A3_Ablation,13,6,288,0.047992709442041814,0.06408646063032722,8.39496943821787,9.321821751277627,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Learned,A3_Ablation,13,3,144,0.03738677755205168,0.04711145211365053,6.255132754521364,6.705030850795614,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Learned,A3_Ablation,13,3,144,0.058598641332031944,0.07741484440532365,10.738693866980448,11.938612651759637,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Learned,A3_Ablation,2024,6,288,0.04725031465447197,0.06627769425450539,8.264859535442506,9.289141661812538,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Learned,A3_Ablation,2024,3,144,0.03425968521171146,0.04423940754193373,5.732021823223408,6.131195016090174,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Learned,A3_Ablation,2024,3,144,0.06024094409723249,0.08258519670141541,11.039184956222279,12.447088307534901,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Learned,A3_Ablation,42,6,288,0.04514587577432394,0.06264295401641308,7.896507995023221,8.77493002364297,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Learned,A3_Ablation,42,3,144,0.03517093623263968,0.044511242216156384,5.884119578966675,6.297797383263754,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Learned,A3_Ablation,42,3,144,0.055120815316008195,0.07656580157733436,10.100823412903416,11.252062664022183,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_Learned,A3_Ablation,7,6,288,0.041400598258607924,0.05413059106881862,7.241736337062889,8.014210804764613,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_Learned,A3_Ablation,7,3,144,0.032521745138284236,0.040999065481705566,5.441093855244157,5.831364195219871,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_Learned,A3_Ablation,7,3,144,0.050279451378931604,0.06462052682360686,9.213983651313832,10.197057414309356,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_PhysicalBlock,A3_Ablation,100,6,288,0.06225103115300752,0.08223437198536165,10.889191570521726,12.442914359873019,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,100,3,144,0.04632839529464642,0.05829945140705846,7.751795829658109,8.303585243946046,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,100,3,144,0.0781736670113686,0.10052942763880698,14.32580046884435,16.58224347579999,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_PhysicalBlock,A3_Ablation,13,6,288,0.04862525355484751,0.06217087450717769,8.50562378131028,9.251849579970294,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,13,3,144,0.042022370836801,0.05115447705198546,7.0309964455313425,7.505703493014142,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,13,3,144,0.05522813627289401,0.07144824687467126,10.120913704455079,10.997995666926448,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_PhysicalBlock,A3_Ablation,2024,6,288,0.046695536946774356,0.059609068642885774,8.168039937895966,9.065147251493245,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,2024,3,144,0.03576859298886524,0.04576145076701799,5.984672316880618,6.414979501986184,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,2024,3,144,0.05762248090468347,0.0707656871883201,10.559617540993123,11.715315001000304,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_PhysicalBlock,A3_Ablation,42,6,288,0.049990992449844875,0.06729027584638017,8.744213224255855,9.819116021934327,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,42,3,144,0.03869234247960978,0.04978738754066707,6.4736891814177016,6.967771258432583,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,42,3,144,0.06128964242007997,0.08102119353500771,11.23130961857997,12.670460785436067,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_PhysicalBlock,A3_Ablation,7,6,288,0.047531006236871086,0.06189059293660154,8.314305596451979,9.410293601850407,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,7,3,144,0.03554869143085347,0.04570429917784554,5.9477218204801385,6.499226902159412,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_PhysicalBlock,A3_Ablation,7,3,144,0.05951332104288869,0.07457093273431473,10.90634133463614,12.3213603015414,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_UniformFC,A3_Ablation,100,6,288,0.05672458978369832,0.07400127414981084,9.922105085394026,10.849777584820234,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_UniformFC,A3_Ablation,100,3,144,0.05366567201498482,0.06761951756265949,8.978459886593306,9.744915943574238,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_UniformFC,A3_Ablation,100,3,144,0.059783507552411824,0.0798288965572464,10.95565951837849,11.954639226066227,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_UniformFC,A3_Ablation,13,6,288,0.05141647030702896,0.06482915536874223,8.993989049545041,9.609730736828297,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_UniformFC,A3_Ablation,13,3,144,0.046799561008811004,0.05515537492980933,7.830164238936009,8.261388105365413,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_UniformFC,A3_Ablation,13,3,144,0.056033379605246916,0.07317020676918534,10.26868526981228,10.95807336829118,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_UniformFC,A3_Ablation,2024,6,288,0.042628309094450534,0.05769842066175704,7.4566467544387045,8.087961898510894,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_UniformFC,A3_Ablation,2024,3,144,0.04016097966167662,0.050963399911212015,6.719486228324508,7.284833199217882,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_UniformFC,A3_Ablation,2024,3,144,0.04509563852722446,0.06370654097251334,8.264097491924527,8.891090597803908,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_UniformFC,A3_Ablation,42,6,288,0.04719551952762736,0.062126898353458804,8.255147962034037,9.028700927574334,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_UniformFC,A3_Ablation,42,3,144,0.04368464684941702,0.05429074347989532,7.30860788026604,7.864908431361721,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_UniformFC,A3_Ablation,42,3,144,0.0507063922058377,0.06906264545487513,9.291955289805026,10.192493423786948,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Adj_UniformFC,A3_Ablation,7,6,288,0.047291260988761984,0.06058756926529239,8.27203875902811,9.093657401521067,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Adj_UniformFC,A3_Ablation,7,3,144,0.04191923689925008,0.052958587839436154,7.013493706967314,7.5996531089233486,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Adj_UniformFC,A3_Ablation,7,3,144,0.05266328507827388,0.06735070876372119,9.650644787926616,10.587661694118786,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth1_Corr_Base,A3_Ablation,100,6,288,0.05465220362465415,0.06997629583348022,9.55972401810641,10.628199499870847,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,100,3,144,0.0441693203109834,0.056279368843557595,7.3900114947477284,7.975171116311481,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,100,3,144,0.0651350869383249,0.08137469346377726,11.936302610914513,13.281227883430212,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth1_Corr_Base,A3_Ablation,13,6,288,0.0472445911469145,0.06178615340023659,8.263738624169651,8.90677652508185,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,13,3,144,0.04304899673701988,0.054254032597858465,7.202041890663693,7.6630011182003965,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,13,3,144,0.05144018555680911,0.06848178594415918,9.426569097594337,10.150551931963303,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth1_Corr_Base,A3_Ablation,2024,6,288,0.04026428718740742,0.054687865933054865,7.043107790214726,7.628417890850587,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,2024,3,144,0.03627984862153728,0.04696191331528363,6.069869320471634,6.5060895143549295,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,2024,3,144,0.04424872575327754,0.061446737517936036,8.109000943673431,8.750746267346244,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth1_Corr_Base,A3_Ablation,42,6,288,0.043499541779359184,0.06056534360791299,7.608549424706592,8.419214713795707,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,42,3,144,0.039770092349499464,0.05165904799195031,6.653662046795745,7.188354593979375,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,42,3,144,0.0472289912092189,0.06827647858248628,8.654582205836801,9.650074833612042,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth1_Corr_Base,A3_Ablation,7,6,288,0.03797134066311022,0.05244628327651346,6.641988916687171,7.349304064666434,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,7,3,144,0.034889548965212375,0.044654094286970536,5.837609408960698,6.37356459636457,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth1_Corr_Base,A3_Ablation,7,3,144,0.04105313236100806,0.05919673730226713,7.5231450889539015,8.325043532968298,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth2_Corr,A3_Ablation,100,6,288,0.043449874656895794,0.05689255776625881,7.600035906905532,8.307758380588941,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth2_Corr,A3_Ablation,100,3,144,0.041463781613856554,0.05053207019095584,6.9374449475247975,7.452563980887344,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth2_Corr,A3_Ablation,100,3,144,0.04543596769993504,0.06253242289073815,8.32599317361368,9.162952780290537,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth2_Corr,A3_Ablation,13,6,288,0.045825907262042165,0.058962471254657894,8.016405226727747,8.71925977559186,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth2_Corr,A3_Ablation,13,3,144,0.04319534026500252,0.05391973474071181,7.227847866165788,7.796728036588673,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth2_Corr,A3_Ablation,13,3,144,0.04845647425908181,0.0635423502171948,8.880202326368334,9.641791514595049,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth2_Corr,A3_Ablation,2024,6,288,0.04616388176671332,0.059852613753616446,8.074880632678525,8.709206947269138,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth2_Corr,A3_Ablation,2024,3,144,0.039690583685619965,0.04929465105370024,6.640605333792893,7.1617482352035395,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth2_Corr,A3_Ablation,2024,3,144,0.0526371798478067,0.0687856913895322,9.64590903798663,10.256665659334736,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth2_Corr,A3_Ablation,42,6,288,0.04148708423599601,0.05797355839751846,7.256831600957684,7.923680841884462,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth2_Corr,A3_Ablation,42,3,144,0.03757174592465162,0.04881765725859258,6.286032894246969,6.886212323403747,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth2_Corr,A3_Ablation,42,3,144,0.04540242254734039,0.06585639575834584,8.32015460596458,8.961149360365177,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth2_Corr,A3_Ablation,7,6,288,0.04286798850322763,0.055514424902416586,7.498258708132612,8.289173780923651,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth2_Corr,A3_Ablation,7,3,144,0.0373584628622565,0.04602013446595291,6.250339014664279,6.716663951966856,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth2_Corr,A3_Ablation,7,3,144,0.04837751414419876,0.06355845491321982,8.86520135691761,9.861683609880444,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth3_Corr,A3_Ablation,100,6,288,0.04425655067380932,0.05984973868561752,7.740989105738855,8.372627716885047,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth3_Corr,A3_Ablation,100,3,144,0.03796472529777223,0.048590013398465214,6.351240874603888,6.700760192610203,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth3_Corr,A3_Ablation,100,3,144,0.05054837604984641,0.06916952912902148,9.26311098080908,10.04449524115989,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth3_Corr,A3_Ablation,13,6,288,0.04709345125593245,0.06028798729390007,8.23732739624709,9.10849607294758,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth3_Corr,A3_Ablation,13,3,144,0.040041598336150244,0.050653532162046294,6.699048464232383,7.175791068995724,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth3_Corr,A3_Ablation,13,3,144,0.05414530417571465,0.06856737309481278,9.922254614614246,11.041201076899432,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth3_Corr,A3_Ablation,2024,6,288,0.04097279851945738,0.05505882452346983,7.166843376106723,7.850965757698082,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth3_Corr,A3_Ablation,2024,3,144,0.03491035455630885,0.04545545715001217,5.840568887185796,6.390477518181409,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth3_Corr,A3_Ablation,2024,3,144,0.047035242482605905,0.0631768868897532,8.619462168624853,9.311453997214755,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth3_Corr,A3_Ablation,42,6,288,0.040137680066335536,0.05371409245106201,7.020438740168038,7.535818275003422,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth3_Corr,A3_Ablation,42,3,144,0.03845588428278764,0.048904174853979555,6.433351890098692,6.863401196158138,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth3_Corr,A3_Ablation,42,3,144,0.04181947584988342,0.058123743245096435,7.663424281893741,8.208235353848705,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Depth3_Corr,A3_Ablation,7,6,288,0.0377838656358007,0.05305641053540994,6.609300544999138,7.282854365595705,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Depth3_Corr,A3_Ablation,7,3,144,0.033091825277854994,0.04437355053118031,5.536756540197054,6.089706810377916,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Depth3_Corr,A3_Ablation,7,3,144,0.042475905993746385,0.06049862305223325,7.7840589568707665,8.476001920813495,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_GRU_Only_ref,A3_Ablation,100,6,288,0.06348869243326287,0.08488212790190267,11.105973517577945,12.892018198091325,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_GRU_Only_ref,A3_Ablation,100,3,144,0.04333507414493296,0.05513206330081942,7.251173107232294,7.825061513558304,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_GRU_Only_ref,A3_Ablation,100,3,144,0.08364231072159277,0.10656163491415932,15.328258093333272,17.95897488262434,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_GRU_Only_ref,A3_Ablation,13,6,288,0.049007119261659675,0.06600695157903157,8.572408629706828,9.567685314597945,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_GRU_Only_ref,A3_Ablation,13,3,144,0.03800335557510456,0.048698573756622905,6.358198830533905,6.82660127076992,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_GRU_Only_ref,A3_Ablation,13,3,144,0.060010882948214814,0.0796222164009959,10.997518004331283,12.30876935842597,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_GRU_Only_ref,A3_Ablation,2024,6,288,0.047431815402685776,0.06500809547734518,8.296327437376833,9.255706269026522,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_GRU_Only_ref,A3_Ablation,2024,3,144,0.035530004029472664,0.04534240113516751,5.944359958633531,6.350034528183034,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_GRU_Only_ref,A3_Ablation,2024,3,144,0.059333626775898866,0.07991387890044951,10.872688312052894,12.161378009870011,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_GRU_Only_ref,A3_Ablation,42,6,288,0.04633218262137638,0.06477481226051562,8.103749862911588,9.104870925218453,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_GRU_Only_ref,A3_Ablation,42,3,144,0.03575983095086283,0.0454225343447815,5.982359684248818,6.4261898203566945,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_GRU_Only_ref,A3_Ablation,42,3,144,0.056904534291889936,0.07952348591399151,10.427478125738462,11.78355203008021,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_GRU_Only_ref,A3_Ablation,7,6,288,0.0407660331370102,0.05368379819765165,7.130758903027079,7.8102830275656485,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_GRU_Only_ref,A3_Ablation,7,3,144,0.03213500562641356,0.04077366099596374,5.376402169839534,5.727389901674973,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_GRU_Only_ref,A3_Ablation,7,3,144,0.04939706064760685,0.06402784815886248,9.052285530281589,9.893176153456324,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res1_Corr,A3_Ablation,100,6,288,0.04305684773458375,0.06054298560311383,7.531447980027229,8.259954609550515,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res1_Corr,A3_Ablation,100,3,144,0.035659211636003524,0.04567858627387434,5.966003825589233,6.42883099627062,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res1_Corr,A3_Ablation,100,3,144,0.05045448383316398,0.07233348965550863,9.246135640259107,10.091078222830411,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res1_Corr,A3_Ablation,13,6,288,0.04784784732489951,0.06407471352496208,8.369300719770404,9.451161840346362,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res1_Corr,A3_Ablation,13,3,144,0.034785543102771044,0.04530236746346595,5.819681594868698,6.268013795836435,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res1_Corr,A3_Ablation,13,3,144,0.06091015154702796,0.07847265970344314,11.161953091763777,12.63430988485629,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res1_Corr,A3_Ablation,2024,6,288,0.04542254832469755,0.06361527400254059,7.9452835105606265,8.768337017657702,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res1_Corr,A3_Ablation,2024,3,144,0.03476683862714304,0.045238013243866254,5.81685459608888,6.191369781869263,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res1_Corr,A3_Ablation,2024,3,144,0.05607825802225205,0.07774499933244254,10.276551962013599,11.345304253446141,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res1_Corr,A3_Ablation,42,6,288,0.043313695156636335,0.06253917054763708,7.575946595581657,8.322463892720291,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res1_Corr,A3_Ablation,42,3,144,0.037084308401164084,0.0466150758781976,6.20409136519202,6.6662935569664725,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res1_Corr,A3_Ablation,42,3,144,0.04954308191210859,0.07515951894769955,9.07864300487619,9.978634228474112,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res1_Corr,A3_Ablation,7,6,288,0.0450094835832715,0.06177504887303692,7.873233283166897,8.864840842314917,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res1_Corr,A3_Ablation,7,3,144,0.0341747740490569,0.044659954694165754,5.717791221582128,6.243377226975988,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res1_Corr,A3_Ablation,7,3,144,0.055844193117486104,0.07508245623563228,10.23400183350497,11.486304457653846,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res2_Corr,A3_Ablation,100,6,288,0.049403062659419246,0.06644463669242812,8.641619920925136,9.765639674994716,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res2_Corr,A3_Ablation,100,3,144,0.0369838659858538,0.047372700856659254,6.187425059199014,6.587008834928901,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res2_Corr,A3_Ablation,100,3,144,0.061822259332984686,0.08092077925753174,11.329456985549783,12.944270515060534,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res2_Corr,A3_Ablation,13,6,288,0.045158963624594935,0.061962698219432,7.899009195460952,8.77705677324947,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res2_Corr,A3_Ablation,13,3,144,0.036429881325198546,0.04640777408649281,6.0948999741209215,6.541079807234247,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res2_Corr,A3_Ablation,13,3,144,0.05388804592399134,0.0743235274952669,9.875120515222912,11.013033739264692,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res2_Corr,A3_Ablation,2024,6,288,0.044630606581146516,0.06218766133094114,7.8063854802464085,8.513314656737329,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res2_Corr,A3_Ablation,2024,3,144,0.03940133129556974,0.050226024406605986,6.591615460798104,7.155261618386659,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res2_Corr,A3_Ablation,2024,3,144,0.0498598818667233,0.07214568924362337,9.13690675718782,9.871367695087999,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res2_Corr,A3_Ablation,42,6,288,0.041185024530730314,0.056527343836911305,7.203789690313176,7.890495069979373,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res2_Corr,A3_Ablation,42,3,144,0.03606840471426646,0.045578820973272316,6.0343476690719235,6.4936115108391945,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res2_Corr,A3_Ablation,42,3,144,0.04630164434719417,0.06566925095733933,8.484772718849449,9.287378629119553,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,All,A3_Res2_Corr,A3_Ablation,7,6,288,0.044118534644237824,0.05792231104975153,7.7170504947695395,8.669312536363732,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Clean_Days_3d,A3_Res2_Corr,A3_Ablation,7,3,144,0.035126704463942185,0.045468845452101704,5.876794171244217,6.405804919409177,"descriptive/confirmatory, not used for selection"
+Protocol_X_A3,Test,Anomalous_Days_3d,A3_Res2_Corr,A3_Ablation,7,3,144,0.05311036482453346,0.06813360998478525,9.732686802256705,10.932820153318287,"descriptive/confirmatory, not used for selection"
