@@ -17,11 +17,16 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import hashlib
 import json
+import os
 from pathlib import Path
+import time
 from typing import Any, Dict, List, Optional, Tuple
 import warnings
 
+import joblib
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -181,17 +186,28 @@ def inject_raw_fault(
     return out, start_pos, end_pos
 
 
+def _backward_run_lengths_2d(mat: np.ndarray) -> np.ndarray:
+    """Vectorized 2D exact equivalent of per-column `backward_run_lengths` over shape (N, C)."""
+    n, c = mat.shape
+    change = np.empty((n, c), dtype=bool)
+    change[0, :] = True
+    change[1:, :] = (mat[1:, :] != mat[:-1, :])
+    idx = np.arange(n, dtype=np.int32)[:, None]
+    last_change = np.maximum.accumulate(np.where(change, idx, 0), axis=0)
+    return (idx - last_change + 1).astype(np.int32)
+
+
+def _consecutive_zero_runs_2d(mat: np.ndarray) -> np.ndarray:
+    """Vectorized 2D exact equivalent of per-column `_consecutive_zero_runs` over shape (N, C)."""
+    n, c = mat.shape
+    is_zero = (mat == 0.0)
+    idx1 = np.arange(1, n + 1, dtype=np.int32)[:, None]
+    last_nz = np.maximum.accumulate(np.where(~is_zero, idx1, 0), axis=0)
+    return (idx1 - last_nz).astype(np.int32)
+
+
 def _consecutive_zero_runs(vals: np.ndarray) -> np.ndarray:
-    n = len(vals)
-    runs = np.zeros(n, dtype=np.int32)
-    cur = 0
-    for i in range(n):
-        if vals[i] == 0.0:
-            cur += 1
-        else:
-            cur = 0
-        runs[i] = cur
-    return runs
+    return _consecutive_zero_runs_2d(vals[:, None])[:, 0]
 
 
 def calibrate_detectors_on_train(
@@ -205,7 +221,7 @@ def calibrate_detectors_on_train(
     if overlap:
         raise ValueError(f"Calibration circularity violation ({label}): overlap={sorted(overlap)}")
 
-    # 1. Per-channel 1s SD, max zero run, rolling 120s variance baselines
+    # 1. Per-channel 1s SD, max zero run, rolling 120s variance baselines (vectorized across 12 channels)
     sigma_1s: Dict[str, float] = {}
     k_zero_cal: Dict[str, int] = {}
     med_var_x: Dict[str, float] = {}
@@ -219,18 +235,21 @@ def calibrate_detectors_on_train(
 
     for d in calib_dates:
         df = raw_cache[d]
-        for c in ALL_CHANNELS:
-            v = df[c].to_numpy(dtype=float)
-            all_vals[c].append(v)
-            if (backward_run_lengths(v) >= 300).any():
-                d1_fa_days += 1
-            zr = _consecutive_zero_runs(v)
-            max_z[c] = max(max_z[c], int(zr.max()))
-            s = pd.Series(v)
-            rv = s.rolling(120, min_periods=120).var().iloc[120:].to_numpy(float)
-            dv = pd.Series(np.diff(v, prepend=v[0])).rolling(120, min_periods=120).var().iloc[120:].to_numpy(float)
-            day_vars_x[c].append(rv)
-            day_vars_dx[c].append(dv)
+        mat = df[ALL_CHANNELS].to_numpy(dtype=float)
+        runs_2d = _backward_run_lengths_2d(mat)
+        d1_fa_days += int((runs_2d >= 300).any(axis=0).sum())
+        zr_2d = _consecutive_zero_runs_2d(mat)
+        z_max_d = zr_2d.max(axis=0)
+        df_m = pd.DataFrame(mat, columns=ALL_CHANNELS)
+        rv_df = df_m.rolling(120, min_periods=120).var().iloc[120:].to_numpy(float)
+        dmat = np.diff(mat, axis=0, prepend=mat[:1, :])
+        dv_df = pd.DataFrame(dmat, columns=ALL_CHANNELS).rolling(120, min_periods=120).var().iloc[120:].to_numpy(float)
+
+        for j, c in enumerate(ALL_CHANNELS):
+            all_vals[c].append(mat[:, j])
+            max_z[c] = max(max_z[c], int(z_max_d[j]))
+            day_vars_x[c].append(rv_df[:, j])
+            day_vars_dx[c].append(dv_df[:, j])
 
     for c in ALL_CHANNELS:
         concat_v = np.concatenate(all_vals[c])
@@ -259,12 +278,13 @@ def calibrate_detectors_on_train(
     pair_mu: Dict[str, float] = {}
     pair_sd: Dict[str, float] = {}
     pair_day_series: Dict[str, List[np.ndarray]] = {app: [] for app, _, _ in PAIR_TUPLES}
+    ch_to_i = {c: i for i, c in enumerate(ALL_CHANNELS)}
     for d in calib_dates:
-        df = raw_cache[d]
-        for app, ca, cb in PAIR_TUPLES:
-            ad = pd.Series(np.abs(df[ca].to_numpy(float) - df[cb].to_numpy(float)))
-            rm = ad.rolling(300, min_periods=300).mean().iloc[300:].to_numpy(float)
-            pair_day_series[app].append(rm)
+        mat = raw_cache[d][ALL_CHANNELS].to_numpy(dtype=float)
+        ad_cols = {app: np.abs(mat[:, ch_to_i[ca]] - mat[:, ch_to_i[cb]]) for app, ca, cb in PAIR_TUPLES}
+        rm_mat = pd.DataFrame(ad_cols).rolling(300, min_periods=300).mean().iloc[300:].to_numpy(float)
+        for j, (app, _, _) in enumerate(PAIR_TUPLES):
+            pair_day_series[app].append(rm_mat[:, j])
 
     for app, _, _ in PAIR_TUPLES:
         cat = np.concatenate(pair_day_series[app])
@@ -303,38 +323,38 @@ def run_detectors_on_day(
     df_day: pd.DataFrame,
     cal: Dict[str, Any],
 ) -> Dict[str, pd.DataFrame]:
-    """Run causal D1, D2, D3, D4 and OR_Combo across 12 channels for one 1-s day DataFrame."""
-    n = len(df_day)
-    d1 = np.zeros((n, 12), dtype=bool)
-    d2 = np.zeros((n, 12), dtype=bool)
-    d3 = np.zeros((n, 12), dtype=bool)
-    d4 = np.zeros((n, 12), dtype=bool)
+    """Run causal D1, D2, D3, D4 and OR_Combo vectorized across all 12 channels for one 1-s day."""
+    mat = df_day[ALL_CHANNELS].to_numpy(dtype=float)
+    n, n_ch = mat.shape
     ch_to_i = {c: i for i, c in enumerate(ALL_CHANNELS)}
 
-    for c in ALL_CHANNELS:
-        j = ch_to_i[c]
-        v = df_day[c].to_numpy(dtype=float)
-        # D1: 300s backward identical run
-        d1[:, j] = backward_run_lengths(v) >= 300
-        # D2: NaN, out-of-[0, 1], or sustained exact-zero run >= k_zero_cal
-        bad_rng = np.isnan(v) | (v < 0.0) | (v > 1.0)
-        zr = _consecutive_zero_runs(v) >= cal["k_zero_cal"][c]
-        d2[:, j] = bad_rng | zr
-        # D3: causal 120s rolling var ratio (valid after 120s)
-        s = pd.Series(v)
-        rv_x = s.rolling(120, min_periods=120).var().to_numpy(float) / max(cal["med_var_x"][c], 1e-12)
-        dv = np.diff(v, prepend=v[0])
-        rv_dx = pd.Series(dv).rolling(120, min_periods=120).var().to_numpy(float) / max(cal["med_var_dx"][c], 1e-12)
-        low_flag = np.where(np.isfinite(rv_x), rv_x < cal["tau_lo"], False)
-        hi_flag = np.where(np.isfinite(rv_dx), rv_dx > cal["tau_hi"], False)
-        d3[:, j] = low_flag | hi_flag
+    # D1: 300s backward identical run
+    d1 = _backward_run_lengths_2d(mat) >= 300
 
-    for app, ca, cb in PAIR_TUPLES:
-        ja, jb = ch_to_i[ca], ch_to_i[cb]
-        ad = np.abs(df_day[ca].to_numpy(float) - df_day[cb].to_numpy(float))
-        rm = pd.Series(ad).rolling(300, min_periods=300).mean().to_numpy(float)
-        z = (rm - cal["pair_mu"][app]) / cal["pair_sd"][app]
+    # D2: NaN, out-of-[0, 1], or sustained exact-zero run >= k_zero_cal
+    k_zero_arr = np.array([cal["k_zero_cal"][c] for c in ALL_CHANNELS], dtype=np.int32)[None, :]
+    bad_rng = np.isnan(mat) | (mat < 0.0) | (mat > 1.0)
+    zr = _consecutive_zero_runs_2d(mat) >= k_zero_arr
+    d2 = bad_rng | zr
+
+    # D3: causal 120s rolling var ratio across all 12 channels in two DataFrame rolling calls
+    med_vx = np.array([max(cal["med_var_x"][c], 1e-12) for c in ALL_CHANNELS], dtype=float)[None, :]
+    med_vdx = np.array([max(cal["med_var_dx"][c], 1e-12) for c in ALL_CHANNELS], dtype=float)[None, :]
+    rv_x = pd.DataFrame(mat, columns=ALL_CHANNELS).rolling(120, min_periods=120).var().to_numpy(float) / med_vx
+    dmat = np.diff(mat, axis=0, prepend=mat[:1, :])
+    rv_dx = pd.DataFrame(dmat, columns=ALL_CHANNELS).rolling(120, min_periods=120).var().to_numpy(float) / med_vdx
+    low_flag = np.where(np.isfinite(rv_x), rv_x < cal["tau_lo"], False)
+    hi_flag = np.where(np.isfinite(rv_dx), rv_dx > cal["tau_hi"], False)
+    d3 = low_flag | hi_flag
+
+    # D4: causal 300s rolling pair divergence across all 6 pairs at once
+    d4 = np.zeros((n, n_ch), dtype=bool)
+    ad_cols = {app: np.abs(mat[:, ch_to_i[ca]] - mat[:, ch_to_i[cb]]) for app, ca, cb in PAIR_TUPLES}
+    rm_mat = pd.DataFrame(ad_cols).rolling(300, min_periods=300).mean().to_numpy(float)
+    for j, (app, ca, cb) in enumerate(PAIR_TUPLES):
+        z = (rm_mat[:, j] - cal["pair_mu"][app]) / cal["pair_sd"][app]
         pf = np.where(np.isfinite(z), z > cal["tau_pair"], False)
+        ja, jb = ch_to_i[ca], ch_to_i[cb]
         d4[:, ja] |= pf
         d4[:, jb] |= pf
 
@@ -354,62 +374,48 @@ def apply_causal_channel_mitigation(
     flag_df: pd.DataFrame,
     strategy: str,
 ) -> pd.DataFrame:
-    """Reconstruct 12 raw camera channels at 1-second resolution under causal `strategy`, then bin 15min.
+    """Reconstruct 12 raw camera channels at 1-second resolution under causal `strategy`, then bin 15min (vectorized).
 
     Note: Prior to detector firing (`flag == False`), faulted raw data passes unchanged!
     """
-    ch_out: Dict[str, np.ndarray] = {}
+    mat = df_day[ALL_CHANNELS].to_numpy(dtype=float)
+    fl_mat = flag_df[ALL_CHANNELS].to_numpy(dtype=bool)
+    ch_to_i = {c: i for i, c in enumerate(ALL_CHANNELS)}
+
     if strategy == "none":
-        df_c = df_day[ALL_CHANNELS].copy()
+        out_mat = mat.copy()
     elif strategy in ("paired_fallback", "switch_own_app"):
-        # Paired-camera substitution at 1s per pair; both flagged -> NaN (never zero-filled)
-        for app, ca, cb in PAIR_TUPLES:
-            va = df_day[ca].to_numpy(dtype=float)
-            vb = df_day[cb].to_numpy(dtype=float)
-            fa = flag_df[ca].to_numpy(dtype=bool)
-            fb = flag_df[cb].to_numpy(dtype=bool)
-            out_a = np.where(~fa, va, np.where(~fb, vb, np.nan))
-            out_b = np.where(~fb, vb, np.where(~fa, va, np.nan))
-            ch_out[ca] = out_a
-            ch_out[cb] = out_b
-        df_c = pd.DataFrame(ch_out, index=df_day.index)
+        out_mat = mat.copy()
+        for _, ca, cb in PAIR_TUPLES:
+            ia, ib = ch_to_i[ca], ch_to_i[cb]
+            va, vb = mat[:, ia], mat[:, ib]
+            fa, fb = fl_mat[:, ia], fl_mat[:, ib]
+            out_mat[:, ia] = np.where(~fa, va, np.where(~fb, vb, np.nan))
+            out_mat[:, ib] = np.where(~fb, vb, np.where(~fa, va, np.nan))
     elif strategy == "last_known_good":
-        for c in ALL_CHANNELS:
-            vals = df_day[c].to_numpy(dtype=float)
-            fl = flag_df[c].to_numpy(dtype=bool)
-            out = np.empty_like(vals)
-            last_ok = np.nan
-            for i in range(len(vals)):
-                if not fl[i] and np.isfinite(vals[i]):
-                    last_ok = vals[i]
-                    out[i] = vals[i]
-                else:
-                    out[i] = last_ok
-            ch_out[c] = out
-        df_c = pd.DataFrame(ch_out, index=df_day.index)
+        valid = (~fl_mat) & np.isfinite(mat)
+        out_mat = pd.DataFrame(np.where(valid, mat, np.nan), columns=ALL_CHANNELS).ffill().to_numpy(dtype=float)
     elif strategy == "switch_tod_profile":
-        df_c = df_day[ALL_CHANNELS].copy()
-        for c in ALL_CHANNELS:
-            fl = flag_df[c].to_numpy(dtype=bool)
-            df_c.loc[fl, c] = np.nan
+        out_mat = np.where(fl_mat, np.nan, mat)
     else:
         raise ValueError(f"Unknown fallback strategy: {strategy}")
 
     # Add approach-pair means obeying dual-camera NaN rule (0.5*(a+b) when both finite, else NaN)
+    app_mats = []
+    app_names = []
     for app, ca, cb in PAIR_TUPLES:
-        df_c[app] = np.where(df_c[ca].notna() & df_c[cb].notna(), 0.5 * (df_c[ca] + df_c[cb]), np.nan)
+        ia, ib = ch_to_i[ca], ch_to_i[cb]
+        va, vb = out_mat[:, ia], out_mat[:, ib]
+        app_mats.append(np.where(np.isfinite(va) & np.isfinite(vb), 0.5 * (va + vb), np.nan))
+        app_names.append(app)
+    full_mat = np.column_stack([out_mat] + app_mats)
+    df_c = pd.DataFrame(full_mat, index=df_day.index, columns=ALL_CHANNELS + app_names)
 
-    # 15-min resampling (strict >=450/900 valid readings policy for faulted strategies; mean for 'none' fallback matching ingest)
+    # 15-min resampling (vectorized: strict >=450/900 valid readings policy for faulted strategies)
     if strategy == "none":
-        r15 = df_c.resample("15min").mean().between_time("07:00", "21:45")
-    else:
-        def _agg_half(s: pd.Series) -> float:
-            cnt = int(s.notna().sum())
-            if cnt < 450:
-                return float("nan")
-            return float(s.mean())
-        r15 = df_c.resample("15min").agg(_agg_half).between_time("07:00", "21:45")
-    return r15
+        return df_c.resample("15min").mean().between_time("07:00", "21:45")
+    res = df_c.resample("15min")
+    return res.mean().where(res.count() >= 450).between_time("07:00", "21:45")
 
 
 def build_features_preserve_nan(
@@ -440,6 +446,58 @@ def build_features_preserve_nan(
     return pd.DataFrame(feat_data, index=full_grid).loc[target_index, feature_cols]
 
 
+def _fit_one_xgb_family_worker(args: Tuple[Any, ...]) -> Tuple[str, Dict[str, Any]]:
+    """Top-level worker to fit one Protocol X XGBoost family (CV selection + 5 folds + 34d refit)."""
+    fam_name, feat_tv_src, cols, tv_df, folds, xgb_grid, search_seed, seeds = args
+    win_tis, trial_scores = [], {ti: [] for ti in range(len(xgb_grid))}
+    fold_models: Dict[int, Dict[int, List[xgb.XGBRegressor]]] = {}
+    for f in folds:
+        X_itr = _slice_by_dates(feat_tv_src, f.inner_train_dates)[cols]
+        y_itr = _slice_by_dates(tv_df, f.inner_train_dates)
+        X_iva = _slice_by_dates(feat_tv_src, f.inner_val_dates)[cols]
+        y_iva = _slice_by_dates(tv_df, f.inner_val_dates)[HORIZONS].to_numpy(float)
+        best_ti, best_mae = 0, float("inf")
+        for ti, hp in enumerate(xgb_grid):
+            preds = np.zeros_like(y_iva)
+            for hi, hc in enumerate(HORIZONS):
+                m = xgb.XGBRegressor(random_state=search_seed, n_jobs=1, **hp)
+                m.fit(X_itr, y_itr[hc])
+                preds[:, hi] = m.predict(X_iva)
+            mae = float(np.mean(np.abs(y_iva - preds)))
+            trial_scores[ti].append(mae)
+            if mae < best_mae:
+                best_mae, best_ti = mae, ti
+        win_tis.append(best_ti)
+        hp_f = xgb_grid[best_ti]
+        X_ftr = _slice_by_dates(feat_tv_src, f.train_dates)[cols]
+        y_ftr = _slice_by_dates(tv_df, f.train_dates)
+        fold_models[f.fold_id] = {}
+        for s in seeds:
+            fold_models[f.fold_id][s] = [
+                xgb.XGBRegressor(random_state=s, n_jobs=1, **hp_f).fit(X_ftr, y_ftr[hc])
+                for hc in HORIZONS
+            ]
+    modal_ti = sorted(Counter(win_tis).items(), key=lambda kv: (-kv[1], float(np.mean(trial_scores[kv[0]])), kv[0]))[0][0]
+    hp_tv = xgb_grid[modal_ti]
+    X_tv = feat_tv_src.loc[tv_df.index, cols]
+    tv_models = {
+        s: [xgb.XGBRegressor(random_state=s, n_jobs=1, **hp_tv).fit(X_tv, tv_df[hc]) for hc in HORIZONS]
+        for s in seeds
+    }
+    return fam_name, {"fold_models": fold_models, "tv_models": tv_models}
+
+
+def _plan_sha256(plan: Dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _atomic_joblib_dump(obj: Any, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
+    joblib.dump(obj, tmp, compress=0)
+    os.replace(tmp, path)
+
+
 def _fit_clean_models(
     cfg: Dict[str, Any],
     plan: Dict[str, Any],
@@ -448,8 +506,17 @@ def _fit_clean_models(
     df_interim_tv: pd.DataFrame,
     df_interim_all: pd.DataFrame,
     test_df: pd.DataFrame,
+    cache_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Fit Protocol X clean XGBoost_6Cam, XGBoost_Exp_A_App1, XGBoost_Exp_B_App1_App2, and TimeOfDay_Profile ONCE."""
+    """Fit or load Protocol X clean XGBoost_6Cam, XGBoost_Exp_A_App1, XGBoost_Exp_B_App1_App2, and TimeOfDay_Profile ONCE."""
+    p_sha = _plan_sha256(plan)
+    c_path = cache_path or (PROJECT_ROOT / "artifacts" / "v5_cache" / "clean_model_store.joblib")
+    if c_path.exists():
+        cached = joblib.load(c_path)
+        if isinstance(cached, dict) and cached.get("plan_sha256") == p_sha and "model_store" in cached:
+            print(f"[Part F] Loaded cached fault-free Protocol X models from {c_path}", flush=True)
+            return cached["model_store"]
+
     seeds = [int(s) for s in plan["seeds"]]
     search_seed = int(plan["search_sampler_seed"])
     xgb_grid = sample_random_search_spaces(n_trials=int(plan["n_random_search_trials"]), sampler_seed=search_seed)["XGBoost"]
@@ -459,55 +526,23 @@ def _fit_clean_models(
     exp_b_cols = ablation["Exp_B_App1_App2"]
 
     feat_tv_6cam = build_6cam_engineered_table(df_interim_tv, tv_df.index)
-    feat_te_6cam = build_6cam_engineered_table(df_interim_all, test_df.index)
 
     model_store: Dict[str, Any] = {
         "folds": {}, "tv_34d": {},
         "feat_6cam_cols": feat_6cam_cols, "exp_a_cols": exp_a_cols, "exp_b_cols": exp_b_cols,
     }
 
-    def train_one_xgb_family(feat_tv_src: pd.DataFrame, cols: List[str]) -> Dict[str, Any]:
-        win_tis, trial_scores = [], {ti: [] for ti in range(len(xgb_grid))}
-        fold_models: Dict[int, Dict[int, List[xgb.XGBRegressor]]] = {}
-        for f in folds:
-            X_itr = _slice_by_dates(feat_tv_src, f.inner_train_dates)[cols]
-            y_itr = _slice_by_dates(tv_df, f.inner_train_dates)
-            X_iva = _slice_by_dates(feat_tv_src, f.inner_val_dates)[cols]
-            y_iva = _slice_by_dates(tv_df, f.inner_val_dates)[HORIZONS].to_numpy(float)
-            best_ti, best_mae = 0, float("inf")
-            for ti, hp in enumerate(xgb_grid):
-                preds = np.zeros_like(y_iva)
-                for hi, hc in enumerate(HORIZONS):
-                    m = xgb.XGBRegressor(random_state=search_seed, n_jobs=1, **hp)
-                    m.fit(X_itr, y_itr[hc])
-                    preds[:, hi] = m.predict(X_iva)
-                mae = float(np.mean(np.abs(y_iva - preds)))
-                trial_scores[ti].append(mae)
-                if mae < best_mae:
-                    best_mae, best_ti = mae, ti
-            win_tis.append(best_ti)
-            hp_f = xgb_grid[best_ti]
-            X_ftr = _slice_by_dates(feat_tv_src, f.train_dates)[cols]
-            y_ftr = _slice_by_dates(tv_df, f.train_dates)
-            fold_models[f.fold_id] = {}
-            for s in seeds:
-                fold_models[f.fold_id][s] = [
-                    xgb.XGBRegressor(random_state=s, n_jobs=1, **hp_f).fit(X_ftr, y_ftr[hc])
-                    for hc in HORIZONS
-                ]
-        modal_ti = sorted(Counter(win_tis).items(), key=lambda kv: (-kv[1], float(np.mean(trial_scores[kv[0]])), kv[0]))[0][0]
-        hp_tv = xgb_grid[modal_ti]
-        X_tv = feat_tv_src.loc[tv_df.index, cols]
-        tv_models = {
-            s: [xgb.XGBRegressor(random_state=s, n_jobs=1, **hp_tv).fit(X_tv, tv_df[hc]) for hc in HORIZONS]
-            for s in seeds
-        }
-        return {"fold_models": fold_models, "tv_models": tv_models}
-
-    print("[Part F] Training fault-free Protocol X models once (6Cam, Exp_A, Exp_B, TimeOfDay)...")
-    m_6cam = train_one_xgb_family(feat_tv_6cam, feat_6cam_cols)
-    m_expa = train_one_xgb_family(tv_df, exp_a_cols)
-    m_expb = train_one_xgb_family(tv_df, exp_b_cols)
+    print("[Part F] Training fault-free Protocol X models once in parallel (6Cam, Exp_A, Exp_B, TimeOfDay)...", flush=True)
+    t_fit0 = time.perf_counter()
+    tasks = [
+        ("6cam", feat_tv_6cam, feat_6cam_cols, tv_df, folds, xgb_grid, search_seed, seeds),
+        ("exp_a", tv_df, exp_a_cols, tv_df, folds, xgb_grid, search_seed, seeds),
+        ("exp_b", tv_df, exp_b_cols, tv_df, folds, xgb_grid, search_seed, seeds),
+    ]
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        fam_results = dict(pool.map(_fit_one_xgb_family_worker, tasks))
+    m_6cam, m_expa, m_expb = fam_results["6cam"], fam_results["exp_a"], fam_results["exp_b"]
+    print(f"[Part F] Clean 3-family XGBoost fits finished in {time.perf_counter() - t_fit0:.1f}s", flush=True)
 
     for f in folds:
         tod_f = TimeOfDayProfileModel().fit(_slice_by_dates(tv_df, f.train_dates))
@@ -523,6 +558,8 @@ def _fit_clean_models(
         "exp_b": m_expb["tv_models"],
         "tod": TimeOfDayProfileModel().fit(tv_df),
     }
+    _atomic_joblib_dump({"plan_sha256": p_sha, "model_store": model_store}, c_path)
+    print(f"[Part F] Saved clean model store -> {c_path}", flush=True)
     return model_store
 
 
@@ -620,16 +657,160 @@ def _evaluate_strategy_on_days(
     return pd.concat(rows, ignore_index=True), n_routed_profile / max(1, len(eval_origins))
 
 
+_WORKER_CTX: Optional[Dict[str, Any]] = None
+
+
+def _init_cell_worker(ctx_path_str: str) -> None:
+    global _WORKER_CTX
+    _WORKER_CTX = joblib.load(ctx_path_str)
+
+
+def _eval_one_cell_payload(cell: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """Execute one fractional grid cell across OOF_20d and Clean_3d using preloaded read-only `ctx`."""
+    cidx = cell["condition_idx"]
+    ft, dur, onset, sc = cell["fault_type"], cell["duration"], cell["onset"], cell["scope"]
+    target_chs = scope_channels(sc)
+    det_names = ctx["det_names"]
+    strategies = ctx["strategies"]
+    raw_cache = ctx["raw_cache"]
+    calibs = ctx["calibs"]
+    oof_fold_lookup = ctx["oof_fold_lookup"]
+    df_interim_all = ctx["df_interim_all"]
+    model_store = ctx["model_store"]
+    y_all_df = ctx["y_all_df"]
+
+    det_perf_rows: List[Dict[str, Any]] = []
+    strat_eval_rows: List[Dict[str, Any]] = []
+    strat_day_records: List[pd.DataFrame] = []
+
+    for scope_lbl, dates_t, ctrl_p, refit_fl in [
+        ("OOF_20d", ctx["oof_20_dates"], ctx["ctrl_oof_preds"], False),
+        ("Clean_3d", ctx["clean_3_dates"], ctx["ctrl_c3_preds"], True),
+    ]:
+        injected_days: Dict[str, pd.DataFrame] = {}
+        span_bounds: Dict[str, Tuple[int, int]] = {}
+        flags_by_det: Dict[str, Dict[str, pd.DataFrame]] = {dn: {} for dn in det_names}
+
+        for d_idx, d in enumerate(dates_t):
+            cal = calibs["Train_28d"] if refit_fl else calibs[oof_fold_lookup[d]]
+            seed = 42000 + 100 * cidx + d_idx
+            df_inj, s_pos, e_pos = inject_raw_fault(raw_cache[d], ft, dur, onset, sc, cal["sigma_1s"], seed)
+            injected_days[d] = df_inj
+            span_bounds[d] = (s_pos, e_pos)
+            det_res = run_detectors_on_day(df_inj, cal)
+            for dn in det_names:
+                flags_by_det[dn][d] = det_res[dn]
+
+        for dn in det_names:
+            detected_events, total_events, delays = 0, 0, []
+            for d in dates_t:
+                s_pos, e_pos = span_bounds[d]
+                f_df = flags_by_det[dn][d]
+                for ch in target_chs:
+                    total_events += 1
+                    sub_flag = f_df[ch].to_numpy(dtype=bool)[s_pos:e_pos]
+                    if sub_flag.any():
+                        detected_events += 1
+                        delays.append(int(np.flatnonzero(sub_flag)[0]))
+            med_del = float(np.median(delays)) if delays else float("nan")
+            iqr_del = float(np.percentile(delays, 75) - np.percentile(delays, 25)) if delays else float("nan")
+            det_perf_rows.append({
+                "condition_idx": cidx, "eval_scope": scope_lbl,
+                "fault_type": ft, "duration": dur, "onset": onset, "scope": sc,
+                "detector": dn,
+                "detection_rate": detected_events / max(1, total_events),
+                "detected_events": detected_events, "total_events": total_events,
+                "median_delay_sec": med_del, "iqr_delay_sec": iqr_del,
+                "delay_equal_threshold_by_construction": bool(dn == "D1_run_length" and ft == "freeze"),
+            })
+
+        # Precompute none & shared paired_fallback mitigation 15-min frames
+        mit_cache: Dict[str, pd.DataFrame] = {}
+        for st in strategies:
+            if st == "none":
+                mit_frames = []
+                for d in dates_t:
+                    dfd = injected_days[d]
+                    app_cols = {app: 0.5 * (dfd[ca].to_numpy(dtype=float) + dfd[cb].to_numpy(dtype=float)) for app, ca, cb in PAIR_TUPLES}
+                    df_full = pd.concat([dfd, pd.DataFrame(app_cols, index=dfd.index)], axis=1)
+                    mit_frames.append(df_full.resample("15min").mean().between_time("07:00", "21:45"))
+                mit_15m = pd.concat(mit_frames).sort_index()
+            elif st in ("paired_fallback", "switch_own_app"):
+                if "paired_shared" not in mit_cache:
+                    mit_cache["paired_shared"] = pd.concat([
+                        apply_causal_channel_mitigation(injected_days[d], flags_by_det["OR_Combo"][d], "paired_fallback")
+                        for d in dates_t
+                    ]).sort_index()
+                mit_15m = mit_cache["paired_shared"]
+            else:
+                mit_15m = pd.concat([
+                    apply_causal_channel_mitigation(injected_days[d], flags_by_det["OR_Combo"][d], st)
+                    for d in dates_t
+                ]).sort_index()
+
+            p_st, routed_frac = _evaluate_strategy_on_days(
+                mit_15m, df_interim_all, dates_t, oof_fold_lookup, model_store, st, y_all_df, use_34d_refit=refit_fl
+            )
+            p_st["condition_idx"] = cidx
+            p_st["eval_scope"] = scope_lbl
+            p_st["fault_type"] = ft
+            p_st["duration"] = dur
+            p_st["onset"] = onset
+            p_st["scope"] = sc
+            p_st["strategy"] = st
+            strat_day_records.append(p_st)
+
+            mae_c = float(np.mean(np.abs(ctrl_p["y_true"] - ctrl_p["y_pred"])))
+            mae_s = float(np.mean(np.abs(p_st["y_true"] - p_st["y_pred"])))
+            row_summary = {
+                "condition_idx": cidx, "eval_scope": scope_lbl,
+                "fault_type": ft, "duration": dur, "onset": onset, "scope": sc,
+                "strategy": st, "mae_control": mae_c, "mae_strategy": mae_s,
+                "degradation_vs_control": mae_s - mae_c,
+                "routed_profile_frac": routed_frac,
+            }
+            for h_col in HORIZONS:
+                hs = p_st[p_st["horizon"] == h_col]
+                hc = ctrl_p[ctrl_p["horizon"] == h_col]
+                row_summary[f"mae_{HORIZON_MINUTES[h_col]}m"] = float(np.mean(np.abs(hs["y_true"] - hs["y_pred"])))
+                row_summary[f"deg_{HORIZON_MINUTES[h_col]}m"] = row_summary[f"mae_{HORIZON_MINUTES[h_col]}m"] - float(np.mean(np.abs(hc["y_true"] - hc["y_pred"])))
+            strat_eval_rows.append(row_summary)
+
+    return {
+        "plan_sha256": ctx["plan_sha256"],
+        "condition_idx": cidx,
+        "det_perf_rows": det_perf_rows,
+        "strat_eval_rows": strat_eval_rows,
+        "strat_day_records": strat_day_records,
+    }
+
+
+def _run_cell_worker_task(args: Tuple[Dict[str, Any], str]) -> Tuple[int, float, str]:
+    cell, ckpt_path_str = args
+    t0 = time.perf_counter()
+    assert _WORKER_CTX is not None
+    payload = _eval_one_cell_payload(cell, _WORKER_CTX)
+    _atomic_joblib_dump(payload, Path(ckpt_path_str))
+    return int(cell["condition_idx"]), time.perf_counter() - t0, f"{cell['fault_type']}/{cell['duration']}/{cell['scope']}"
+
+
 def run_part_f(
     config_path: Path = DEFAULT_CONFIG_PATH,
     plan_path: Path = DEFAULT_PLAN_V4_PATH,
     out_dir: Optional[Path] = None,
+    workers: int = 4,
 ) -> Dict[str, Any]:
-    """Execute Part F (F1-F7) end-to-end."""
+    """Execute Part F (F1-F7) end-to-end with caching, vectorized detectors, and per-cell checkpoints."""
+    t_run0 = time.perf_counter()
     cfg = load_config(str(config_path))
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    p_sha = _plan_sha256(plan)
     res_dir = out_dir or (PROJECT_ROOT / "results" / "fault_injection")
     res_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir = PROJECT_ROOT / "artifacts" / "v5_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    ckpt_dir = res_dir / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     proc_dir = _resolve_processed_dir(cfg)
     data_cfg = cfg["data"]
@@ -652,17 +833,30 @@ def run_part_f(
     raw_dir = PROJECT_ROOT / cfg["data"]["external_dir"]
 
     needed_dates = set(train_28_dates) | set(oof_20_dates) | set(clean_3_dates) | {"2020-12-08"}
-    raw_cache = load_raw_days_cache(raw_dir, needed_dates)
+    raw_cache_path = cache_dir / "raw_cache_32d.joblib"
+    if raw_cache_path.exists():
+        raw_cache = joblib.load(raw_cache_path)
+    else:
+        raw_cache = load_raw_days_cache(raw_dir, needed_dates)
+        _atomic_joblib_dump(raw_cache, raw_cache_path)
 
     # 1. Calibrate detectors strictly on Train days only (zero overlap with evaluation days)
-    calibs: Dict[Any, Dict[str, Any]] = {}
-    for f in folds:
-        calibs[f.fold_id] = calibrate_detectors_on_train(
-            raw_cache, f.train_dates, f.val_dates, label=f"Fold_{f.fold_id}_train"
+    calibs_path = cache_dir / "v5_calibs.joblib"
+    calibs: Optional[Dict[Any, Dict[str, Any]]] = None
+    if calibs_path.exists():
+        c_obj = joblib.load(calibs_path)
+        if isinstance(c_obj, dict) and c_obj.get("plan_sha256") == p_sha and "calibs" in c_obj:
+            calibs = c_obj["calibs"]
+    if calibs is None:
+        calibs = {}
+        for f in folds:
+            calibs[f.fold_id] = calibrate_detectors_on_train(
+                raw_cache, f.train_dates, f.val_dates, label=f"Fold_{f.fold_id}_train"
+            )
+        calibs["Train_28d"] = calibrate_detectors_on_train(
+            raw_cache, train_28_dates, clean_3_dates + ("2020-12-08",), label="Train_28d"
         )
-    calibs["Train_28d"] = calibrate_detectors_on_train(
-        raw_cache, train_28_dates, clean_3_dates + ("2020-12-08",), label="Train_28d"
-    )
+        _atomic_joblib_dump({"plan_sha256": p_sha, "calibs": calibs}, calibs_path)
 
     calib_rows = []
     for k, c in calibs.items():
@@ -680,8 +874,8 @@ def run_part_f(
         })
     pd.DataFrame(calib_rows).to_csv(res_dir / "detector_calibration_thresholds.csv", index=False)
 
-    # 2. Train fault-free models once (Constraint 6)
-    model_store = _fit_clean_models(cfg, plan, folds, tv_df, df_interim_tv, df_interim_all, test_df)
+    # 2. Train fault-free models once & cache to disk (Constraint 6)
+    model_store = _fit_clean_models(cfg, plan, folds, tv_df, df_interim_tv, df_interim_all, test_df, cache_path=cache_dir / "clean_model_store.joblib")
 
     # 3. Clean fault-free controls + Detector false-alarm & MAE cost evaluation (F6)
     control_15m_oof = pd.concat([
@@ -693,7 +887,6 @@ def run_part_f(
     ctrl_oof_preds, _ = _evaluate_strategy_on_days(control_15m_oof, df_interim_all, oof_20_dates, oof_fold_lookup, model_store, "none", y_all_df, use_34d_refit=False)
     ctrl_c3_preds, _ = _evaluate_strategy_on_days(control_15m_clean3, df_interim_all, clean_3_dates, {}, model_store, "none", y_all_df, use_34d_refit=True)
 
-    # Check false alarms & false-alarm MAE cost on fault-free controls
     fa_rows = []
     det_names = ["D1_run_length", "D2_range_zero", "D3_rolling_var", "D4_pair_divergence", "OR_Combo"]
     strategies = plan["part_f_fault_injection"]["fallback_strategies"]
@@ -710,9 +903,9 @@ def run_part_f(
             ctrl_flags_c3[dn][d] = res_d[dn]
 
     for dn in det_names:
-        for scope_lbl, dates_t, flags_dict, ctrl_p, refit_fl in [
-            ("OOF_20d", oof_20_dates, ctrl_flags_oof[dn], ctrl_oof_preds, False),
-            ("Clean_3d", clean_3_dates, ctrl_flags_c3[dn], ctrl_c3_preds, True),
+        for scope_lbl, dates_t, flags_dict in [
+            ("OOF_20d", oof_20_dates, ctrl_flags_oof[dn]),
+            ("Clean_3d", clean_3_dates, ctrl_flags_c3[dn]),
         ]:
             fa_cam_days = sum(int(flags_dict[d][c].any()) for d in dates_t for c in ALL_CHANNELS)
             fa_rate = fa_cam_days / (len(dates_t) * len(ALL_CHANNELS))
@@ -722,13 +915,18 @@ def run_part_f(
                 "strategy_cost_mae_diff": 0.0,
             })
 
-    # Cost of false alarms under OR_Combo across fallback strategies (F6)
     fa_cost_rows = []
+    fa_mit_cache: Dict[str, Tuple[pd.DataFrame, pd.DataFrame]] = {}
     for st in strategies:
         if st == "none":
             continue
-        mit_oof = pd.concat([apply_causal_channel_mitigation(raw_cache[d], ctrl_flags_oof["OR_Combo"][d], st) for d in oof_20_dates])
-        mit_c3 = pd.concat([apply_causal_channel_mitigation(raw_cache[d], ctrl_flags_c3["OR_Combo"][d], st) for d in clean_3_dates])
+        if st in ("paired_fallback", "switch_own_app") and "paired_shared" in fa_mit_cache:
+            mit_oof, mit_c3 = fa_mit_cache["paired_shared"]
+        else:
+            mit_oof = pd.concat([apply_causal_channel_mitigation(raw_cache[d], ctrl_flags_oof["OR_Combo"][d], st) for d in oof_20_dates])
+            mit_c3 = pd.concat([apply_causal_channel_mitigation(raw_cache[d], ctrl_flags_c3["OR_Combo"][d], st) for d in clean_3_dates])
+            if st in ("paired_fallback", "switch_own_app"):
+                fa_mit_cache["paired_shared"] = (mit_oof, mit_c3)
         p_oof, routed_oof = _evaluate_strategy_on_days(mit_oof, df_interim_all, oof_20_dates, oof_fold_lookup, model_store, st, y_all_df, False)
         p_c3, routed_c3 = _evaluate_strategy_on_days(mit_c3, df_interim_all, clean_3_dates, {}, model_store, st, y_all_df, True)
         for scope_lbl, p_st, ctrl_p, rt in [("OOF_20d", p_oof, ctrl_oof_preds, routed_oof), ("Clean_3d", p_c3, ctrl_c3_preds, routed_c3)]:
@@ -742,104 +940,78 @@ def run_part_f(
     pd.DataFrame(fa_rows).to_csv(res_dir / "detector_false_alarms.csv", index=False)
     pd.DataFrame(fa_cost_rows).to_csv(res_dir / "false_alarm_mae_cost.csv", index=False)
 
-    # 4. Run 54-cell fractional synthetic fault injection across 20 OOF + 3 Clean Test days
+    # 4. Run 54-cell fractional synthetic fault injection with checkpoints + parallel CPU workers
     grid = build_f2_fractional_grid()
-    det_perf_rows: List[Dict[str, Any]] = []
-    strat_eval_rows: List[Dict[str, Any]] = []
-    strat_day_records: List[pd.DataFrame] = []
-
-    print(f"[Part F] Evaluating {len(grid)} fractional cells across 20 OOF + 3 Clean Test days...")
+    cell_results: Dict[int, Dict[str, Any]] = {}
+    pending_tasks: List[Tuple[Dict[str, Any], str]] = []
     for cell in grid:
         cidx = cell["condition_idx"]
-        ft, dur, onset, sc = cell["fault_type"], cell["duration"], cell["onset"], cell["scope"]
-        target_chs = scope_channels(sc)
+        ckpt_path = ckpt_dir / f"cell_{cidx:02d}.joblib"
+        loaded_ok = False
+        if ckpt_path.exists():
+            try:
+                obj = joblib.load(ckpt_path)
+                if isinstance(obj, dict) and obj.get("plan_sha256") == p_sha and obj.get("condition_idx") == cidx:
+                    cell_results[cidx] = obj
+                    loaded_ok = True
+            except Exception:
+                loaded_ok = False
+        if not loaded_ok:
+            pending_tasks.append((cell, str(ckpt_path)))
 
-        for scope_lbl, dates_t, ctrl_p, refit_fl in [
-            ("OOF_20d", oof_20_dates, ctrl_oof_preds, False),
-            ("Clean_3d", clean_3_dates, ctrl_c3_preds, True),
-        ]:
-            injected_days: Dict[str, pd.DataFrame] = {}
-            span_bounds: Dict[str, Tuple[int, int]] = {}
-            flags_by_det: Dict[str, Dict[str, pd.DataFrame]] = {dn: {} for dn in det_names}
+    print(
+        f"[Part F] Fractional 54-cell status: {len(cell_results)} resumed from checkpoint, {len(pending_tasks)} remaining (workers={workers}).",
+        flush=True,
+    )
+    if pending_tasks:
+        ctx_payload = {
+            "plan_sha256": p_sha,
+            "raw_cache": raw_cache,
+            "calibs": calibs,
+            "model_store": model_store,
+            "df_interim_all": df_interim_all,
+            "y_all_df": y_all_df,
+            "oof_20_dates": oof_20_dates,
+            "clean_3_dates": clean_3_dates,
+            "oof_fold_lookup": oof_fold_lookup,
+            "ctrl_oof_preds": ctrl_oof_preds,
+            "ctrl_c3_preds": ctrl_c3_preds,
+            "det_names": det_names,
+            "strategies": strategies,
+        }
+        ctx_path = cache_dir / "worker_ctx.joblib"
+        _atomic_joblib_dump(ctx_payload, ctx_path)
+        t_grid0 = time.perf_counter()
+        n_done_run = 0
+        if workers <= 1:
+            _init_cell_worker(str(ctx_path))
+            for task in pending_tasks:
+                cidx, dt, desc = _run_cell_worker_task(task)
+                cell_results[cidx] = joblib.load(task[1])
+                n_done_run += 1
+                el = time.perf_counter() - t_grid0
+                eta = (el / n_done_run) * (len(pending_tasks) - n_done_run)
+                print(f"[Part F] Cell {len(cell_results):02d}/54 (#{cidx:02d} {desc}) {dt:.2f}s | elapsed={el:.1f}s | ETA={eta:.1f}s", flush=True)
+        else:
+            with ProcessPoolExecutor(max_workers=workers, initializer=_init_cell_worker, initargs=(str(ctx_path),)) as pool:
+                futs = {pool.submit(_run_cell_worker_task, t): t for t in pending_tasks}
+                for fut in as_completed(futs):
+                    t = futs[fut]
+                    cidx, dt, desc = fut.result()
+                    cell_results[cidx] = joblib.load(t[1])
+                    n_done_run += 1
+                    el = time.perf_counter() - t_grid0
+                    eta = (el / n_done_run) * (len(pending_tasks) - n_done_run)
+                    print(f"[Part F] Cell {len(cell_results):02d}/54 (#{cidx:02d} {desc}) {dt:.2f}s | elapsed={el:.1f}s | ETA={eta:.1f}s", flush=True)
 
-            for d_idx, d in enumerate(dates_t):
-                cal = calibs["Train_28d"] if refit_fl else calibs[oof_fold_lookup[d]]
-                seed = 42000 + 100 * cidx + d_idx
-                df_inj, s_pos, e_pos = inject_raw_fault(raw_cache[d], ft, dur, onset, sc, cal["sigma_1s"], seed)
-                injected_days[d] = df_inj
-                span_bounds[d] = (s_pos, e_pos)
-                det_res = run_detectors_on_day(df_inj, cal)
-                for dn in det_names:
-                    flags_by_det[dn][d] = det_res[dn]
-
-            # Summarize detector rate and delay per detector
-            for dn in det_names:
-                detected_events, total_events, delays = 0, 0, []
-                for d in dates_t:
-                    s_pos, e_pos = span_bounds[d]
-                    f_df = flags_by_det[dn][d]
-                    for ch in target_chs:
-                        total_events += 1
-                        sub_flag = f_df[ch].to_numpy(dtype=bool)[s_pos:e_pos]
-                        if sub_flag.any():
-                            detected_events += 1
-                            delays.append(int(np.flatnonzero(sub_flag)[0]))
-                med_del = float(np.median(delays)) if delays else float("nan")
-                iqr_del = float(np.percentile(delays, 75) - np.percentile(delays, 25)) if delays else float("nan")
-                det_perf_rows.append({
-                    "condition_idx": cidx, "eval_scope": scope_lbl,
-                    "fault_type": ft, "duration": dur, "onset": onset, "scope": sc,
-                    "detector": dn,
-                    "detection_rate": detected_events / max(1, total_events),
-                    "detected_events": detected_events, "total_events": total_events,
-                    "median_delay_sec": med_del, "iqr_delay_sec": iqr_del,
-                    "delay_equal_threshold_by_construction": bool(dn == "D1_run_length" and ft == "freeze"),
-                })
-
-            # Evaluate all 5 fallback strategies using causal OR_Combo flags
-            for st in strategies:
-                if st == "none":
-                    # Raw faulted inputs passed directly without detector masking
-                    mit_frames = []
-                    for d in dates_t:
-                        dfd = injected_days[d].copy()
-                        for app, ca, cb in PAIR_TUPLES:
-                            dfd[app] = 0.5 * (dfd[ca] + dfd[cb])
-                        mit_frames.append(dfd.resample("15min").mean().between_time("07:00", "21:45"))
-                    mit_15m = pd.concat(mit_frames).sort_index()
-                else:
-                    mit_15m = pd.concat([
-                        apply_causal_channel_mitigation(injected_days[d], flags_by_det["OR_Combo"][d], st)
-                        for d in dates_t
-                    ]).sort_index()
-
-                p_st, routed_frac = _evaluate_strategy_on_days(
-                    mit_15m, df_interim_all, dates_t, oof_fold_lookup, model_store, st, y_all_df, use_34d_refit=refit_fl
-                )
-                p_st["condition_idx"] = cidx
-                p_st["eval_scope"] = scope_lbl
-                p_st["fault_type"] = ft
-                p_st["duration"] = dur
-                p_st["onset"] = onset
-                p_st["scope"] = sc
-                p_st["strategy"] = st
-                strat_day_records.append(p_st)
-
-                mae_c = float(np.mean(np.abs(ctrl_p["y_true"] - ctrl_p["y_pred"])))
-                mae_s = float(np.mean(np.abs(p_st["y_true"] - p_st["y_pred"])))
-                row_summary = {
-                    "condition_idx": cidx, "eval_scope": scope_lbl,
-                    "fault_type": ft, "duration": dur, "onset": onset, "scope": sc,
-                    "strategy": st, "mae_control": mae_c, "mae_strategy": mae_s,
-                    "degradation_vs_control": mae_s - mae_c,
-                    "routed_profile_frac": routed_frac,
-                }
-                for h_col in HORIZONS:
-                    hs = p_st[p_st["horizon"] == h_col]
-                    hc = ctrl_p[ctrl_p["horizon"] == h_col]
-                    row_summary[f"mae_{HORIZON_MINUTES[h_col]}m"] = float(np.mean(np.abs(hs["y_true"] - hs["y_pred"])))
-                    row_summary[f"deg_{HORIZON_MINUTES[h_col]}m"] = row_summary[f"mae_{HORIZON_MINUTES[h_col]}m"] - float(np.mean(np.abs(hc["y_true"] - hc["y_pred"])))
-                strat_eval_rows.append(row_summary)
+    det_perf_rows = []
+    strat_eval_rows = []
+    strat_day_records = []
+    for cell in grid:
+        res_c = cell_results[cell["condition_idx"]]
+        det_perf_rows.extend(res_c["det_perf_rows"])
+        strat_eval_rows.extend(res_c["strat_eval_rows"])
+        strat_day_records.extend(res_c["strat_day_records"])
 
     det_perf_df = pd.DataFrame(det_perf_rows)
     det_perf_df.to_csv(res_dir / "detector_performance.csv", index=False)
@@ -1019,8 +1191,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Part F: Synthetic Fault Injection & Dec 08 Re-evaluation.")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG_PATH)
     parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN_V4_PATH)
+    parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    run_part_f(config_path=args.config, plan_path=args.plan)
+    run_part_f(config_path=args.config, plan_path=args.plan, workers=args.workers)
 
 
 if __name__ == "__main__":
