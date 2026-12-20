@@ -1,0 +1,216 @@
+{
+  "plan_version": "v6",
+  "timestamp": "2026-12-19T22:58:00+05:30",
+  "locked_references": {
+    "selection_lock": "selection_lock.json (da0b93d)",
+    "analysis_plan_v1": "analysis_plan.json (7ab6149)",
+    "analysis_plan_v2": "analysis_plan_v2.json (ef93d68)",
+    "analysis_plan_v3": "analysis_plan_v3.json (1d9da50)"
+  },
+  "seeds": [
+    42,
+    100,
+    2024,
+    7,
+    13
+  ],
+  "search_sampler_seed": 42,
+  "n_random_search_trials": 6,
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 42,
+  "ci_level": 0.95,
+  "min_meaningful_diff_mae": 0.002,
+  "verdict_rule": {
+    "practically_equivalent": "95% day-block CI fully inside [-0.0020, +0.0020]",
+    "significantly_better": "Holm p < 0.05 AND 95% day-block CI strictly < -0.0020",
+    "significantly_worse": "Holm p < 0.05 AND 95% day-block CI strictly > +0.0020",
+    "significant_but_small": "Holm p < 0.05 AND 95% day-block CI overlaps [-0.0020, +0.0020]",
+    "inconclusive": "otherwise"
+  },
+  "inference": {
+    "primary": "day_block_bootstrap_paired",
+    "secondary": "diebold_mariano_newey_west_hac_hln",
+    "tertiary": "wilcoxon_signed_rank_per_day_mean",
+    "dm_nw_maxlags": 8,
+    "dm_hln_horizon": 4,
+    "strata": [
+      "OOF_plus_Test_26d",
+      "OOF_Folds4_5_8d",
+      "Test_6d"
+    ],
+    "descriptive_test_subsets": [
+      "Clean_3d (n=3, post-hoc, low power)"
+    ]
+  },
+  "part_t_camera_targets": {
+    "targets": [
+      "Cam1_Queue",
+      "Cam2_Queue",
+      "Approach1_Queue",
+      "Cam3_Queue",
+      "Cam4_Queue",
+      "Cam5_Queue",
+      "Cam6_Queue"
+    ],
+    "raw_column_map": {
+      "Cam1_Queue": "QueueDensity1",
+      "Cam2_Queue": "QueueDensity2",
+      "Approach1_Queue": "Approach1_Queue",
+      "Cam3_Queue": "QueueDensity3",
+      "Cam4_Queue": "QueueDensity4",
+      "Cam5_Queue": "QueueDensity5",
+      "Cam6_Queue": "QueueDensity6"
+    },
+    "horizons_min": [
+      15,
+      30,
+      45,
+      60
+    ],
+    "models": [
+      "Persistence",
+      "TimeOfDay_Profile",
+      "SARIMA",
+      "XGBoost_OwnCam",
+      "XGBoost_6Cam",
+      "LSTM_6Node_matched"
+    ],
+    "protocol": "Protocol_X (5 expanding CV folds from selection_lock.json; N=6 search trials; 34d refit for Test; identical 1,920 canonical origins; never average across cameras for headline metrics)",
+    "approach1_queue_reuse": "Verify and copy identical Protocol_X predictions from results/equal_protocol/equal_protocol_predictions.parquet into results/camera_targets/; XGBoost_Exp_A_App1 serves as own-approach tabular baseline.",
+    "own_cam_feature_spec": "18 features: target camera {Queue, Stop} lags 0..4 (10) + target .shift(1) rolling mean/std w in {4,8} (4) + 4 cyclical calendar cols.",
+    "six_cam_feature_spec": "68 features: QueueDensity1..6 & StopDensity1..6 lags 0..4 (60) + target .shift(1) rolling mean/std w in {4,8} (4) + 4 cyclical calendar cols.",
+    "research_questions": {
+      "RQ1a": "Skill (1 - MAE_model/MAE_ref) per camera & horizon vs Persistence and TimeOfDay_Profile with 10,000-rep day-block CIs; Holm within-target m=8 across learned models vs references.",
+      "RQ1b": "Compare skill of Approach1_Queue to Cam1_Queue and Cam2_Queue on matched 26d, Folds 4-5, and Test_6d origins.",
+      "RQ1c": "Paired XGBoost_6Cam vs XGBoost_OwnCam per target (Holm m=7 across targets) using v1/v2 verdict rules."
+    },
+    "descriptive_diagnostics": {
+      "acf_lags_steps": [
+        1,
+        2,
+        4
+      ],
+      "snr_definition": "Var(15-min bin means) / mean(within-15-min 1s variance)",
+      "cam1_cam2_tod_windows_ist": [
+        "09:00-12:00",
+        "12:00-16:00",
+        "16:00-20:45"
+      ]
+    }
+  },
+  "part_f_fault_injection": {
+    "target_evaluated": "Approach1_Queue",
+    "model_retraining_rule": "Zero retraining per fault condition. Models are fit strictly on fault-free training data.",
+    "primary_forecast_model": "XGBoost_6Cam (Protocol X trained clean per fold and 34d)",
+    "own_approach_fallback_model": "XGBoost_Exp_A_App1 (Protocol X trained clean per fold and 34d)",
+    "eval_days": {
+      "primary_oof": "20 OOF CV days (2020-10-01 .. 2020-11-28) scored via fold k clean models",
+      "confirmatory_clean_test": "3 clean Test days (2020-12-15, 17, 18) reported separately as post-hoc descriptive (n=3)",
+      "real_faults_never_pooled": "Dec 08, 16, 19 kept strictly separate from synthetic injection metrics"
+    },
+    "calibration_non_circularity_rule": "CALIBRATE STRICTLY ON TRAIN DAYS ONLY, NEVER ON EVALUATION DAYS: (a) For OOF Fold k evaluation days, each detector D1..D4 and raw baseline SD/pair stats are calibrated solely on Fold k's train_dates (disjoint from Fold k's val_dates, eliminating the 14-day Train/OOF overlap circularity); (b) For Val_6d, Clean_3d, and real Dec 08 re-evaluation, detectors calibrate solely on the fixed 28 Train days (2020-09-12 .. 2020-11-22).",
+    "false_alarm_budget": "At most 1 false-alarm event per 10 clean calibration camera-days (<= 0.10 events/camera-day) per individual detector D1..D4.",
+    "fault_taxonomy": {
+      "freeze": "Hold value constant at sample (t_onset - 1s) over [t_onset, t_end)",
+      "dropout": "Replace values with NaN over [t_onset, t_end)",
+      "stuck_zero": "Force values to 0.0 over [t_onset, t_end)",
+      "drift": "Additive linear ramp reaching +0.20 (normalised units) at t_end - 1s",
+      "noise": "Additive i.i.d. N(0, (3 * sigma_cam_train_1s)^2), where sigma_cam_train_1s is Train-only 1s SD",
+      "spike": "Randomly sample floor(0.01 * L) distinct seconds in [t_onset, t_end) and add +0.30"
+    },
+    "scopes_channels_affected": {
+      "single_cam": [
+        "QueueDensity1",
+        "StopDensity1"
+      ],
+      "both_app1": [
+        "QueueDensity1",
+        "StopDensity1",
+        "QueueDensity2",
+        "StopDensity2"
+      ],
+      "all_6": [
+        "QueueDensity1..6",
+        "StopDensity1..6"
+      ]
+    },
+    "fractional_grid_54_cells": {
+      "design_rationale": "Full 6 types x 4 durations x 3 onsets x 3 scopes = 216 cells x 23 days (4,968 injections) exceeds 90-min compute budget (~135-165 min total). Balanced 54-cell design retains: (1) full 6 types x 3 scopes matrix at 12:00 / 3h (18 cells); (2) complete 4-duration curve {15m, 1h, 3h, rest_of_day} for {freeze, dropout, drift} x {single_cam, both_app1} (+18 new cells) plus {15m, rest_of_day} x {stuck_zero, noise, spike} x {single_cam} (+6 new cells); (3) morning vs afternoon onsets {09:30, 15:00} x 6 types x {1h, single_cam} (+12 cells). Plus clean fault-free control.",
+      "durations_sec": {
+        "15m": 900,
+        "1h": 3600,
+        "3h": 10800,
+        "rest_of_day": "until_22:00:00"
+      },
+      "onsets_ist": [
+        "09:30:00",
+        "12:00:00",
+        "15:00:00"
+      ],
+      "injection_seed_formula": "42000 + 100 * condition_idx + day_idx"
+    },
+    "detectors": {
+      "D1_run_length": "Causal backward identical-value run counter; fixed pre-registered 300s threshold (delay for freeze flagged as equal to threshold - 1 by construction; verified <= 0.10 FA on Train days)",
+      "D2_range_zero": "Causal NaN / out-of-[0, 1] check (1s delay) OR consecutive exact-zero run >= k_zero_cal, where k_zero_cal = clip(max(30, 10 * max_train_zero_run), 30, 300) calibrated on Train days",
+      "D3_rolling_var": "Causal 120s window comparing low-level variance ratio var_120s(x) / med_train < tau_lo (flatline) OR high-frequency 1s-diff variance ratio var_120s(diff(x)) / med_train_diff > tau_hi (noise/spike), with tau_lo/tau_hi calibrated on Train days to <= 0.10 FA per camera-day",
+      "D4_pair_divergence": "Causal 300s rolling mean(|CamA - CamB|) z-score relative to Train paired mean/SD; upper threshold tau_pair calibrated on Train days to <= 0.10 FA per approach-day",
+      "OR_Combo": "Logical OR of D1 | D2 | D3 | D4_pair per channel at second t"
+    },
+    "fallback_strategies": [
+      "none",
+      "paired_fallback",
+      "last_known_good",
+      "switch_own_app",
+      "switch_tod_profile"
+    ],
+    "dual_outage_rule": "When both cameras in an approach fail or all 6 cameras fail, 15m approach bin is marked NaN (never zero-filled); strategies route NaN origins to causal TimeOfDay_Profile while logging exact NaN/routed origin fraction.",
+    "holm_families": {
+      "strategy_vs_none_and_pairwise_on_20d_oof": "6 pairs (paired_fallback vs none, last_known_good vs none, switch_own_app vs none, switch_tod_profile vs none, paired_fallback vs last_known_good, paired_fallback vs switch_own_app) aggregated per fault_type x scope (and overall)"
+    },
+    "dec08_real_fault_spec": "Evaluate 2020-12-08 (and Valid_4_Days = Dec 08, 15, 17, 18) using Train_28d-calibrated OR_Combo detector + Protocol X XGBoost_6Cam (and XGBoost_Exp_B_App1_App2) under none vs paired_fallback vs switch_own_app; report n=1 Dec 08 clearly with origin-level warning."
+  },
+  "part_c_cleanup": {
+    "c1_p6_significance": "Post-hoc extension: replay logged N=24 winning modal configs from results/inference_v2/tuning_sensitivity_n24.csv for GRU_6Node_matched, LSTM_6Node_matched, XGBoost_Exp_B_App1_App2 (disclosing no raw N=24 predictions were saved), Holm m=2 across OOF_plus_Test_26d, OOF_Folds4_5_8d, Test_6d.",
+    "c2_figures_dir": "results/figures/v2.7/",
+    "c3_banner_target": "results/reports/evaluation_report.md",
+    "c4_conformal_exploratory": {
+      "enabled": true,
+      "alpha": 0.1,
+      "nominal_coverage": 0.9,
+      "models": [
+        "XGBoost_6Cam",
+        "SARIMA",
+        "LSTM_6Node_matched"
+      ],
+      "calibration_source": "20 OOF CV residuals |y - y_pred| from Train+Val only per horizon",
+      "evaluation": "Clean/Full Test coverage & mean width per horizon + under injected 3h 12:00 faults (none vs best fallback)"
+    }
+  },
+  "parent_v4_commit": "de2ac2eb35dae27ac8dbfc9b9d2ba101720ea200",
+  "v5_amendment_reason": "Constraint 7 post-commit bugfix: fixed KeyError point_diff_mae/n_days -> mae_diff_m1_minus_m2/n_days_effective in Part T and C1 inference wrappers (_compute_pair_stats keys), aligned Part F bootstrap p-value with (min+1)/(n_boot+1), and reused complete v4 Part T predictions (results/camera_targets/camera_targets_predictions.parquet, 628,992 rows, 0 NaNs) without altering models, targets, folds, or metrics.",
+  "parent_v5_commit": "04c7327293673fe60c96f5033a7cc29de443c547",
+  "v6_amendment_reason": "Detector-only addition: evaluate frozen Train_28d detector thresholds D1..D4 and OR_Combo across the 9 never-calibrated days (6 Validation days 2020-11-23..28 + 3 Clean Test days 2020-12-15,17,18) with day-block bootstrap false-alarm CIs and Clean Test per-day/camera spread. Zero changes to thresholds, models, fallbacks, or any existing v5 outputs.",
+  "part_f_detector_9d_v6": {
+    "output_file": "results/fault_injection/detector_9d_never_calibrated.csv",
+    "calibration_frozen_scope": "Train_28d (2020-09-12..2020-11-22)",
+    "eval_subsets": {
+      "Val_6d": [
+        "2020-11-23",
+        "2020-11-24",
+        "2020-11-25",
+        "2020-11-26",
+        "2020-11-27",
+        "2020-11-28"
+      ],
+      "Clean_Test_3d": [
+        "2020-12-15",
+        "2020-12-17",
+        "2020-12-18"
+      ],
+      "Never_Calibrated_9d": "Val_6d + Clean_Test_3d"
+    },
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261214,
+    "false_alarm_budget_per_cam_day": 0.1
+  }
+}
