@@ -1,0 +1,11 @@
+detector,eval_scope,n_days,fa_camera_days,fa_rate_per_cam_day,strategy_cost_mae_diff
+D1_run_length,OOF_20d,20,0,0.0,0.0
+D1_run_length,Clean_3d,3,0,0.0,0.0
+D2_range_zero,OOF_20d,20,0,0.0,0.0
+D2_range_zero,Clean_3d,3,0,0.0,0.0
+D3_rolling_var,OOF_20d,20,13,0.05416666666666667,0.0
+D3_rolling_var,Clean_3d,3,7,0.19444444444444445,0.0
+D4_pair_divergence,OOF_20d,20,14,0.058333333333333334,0.0
+D4_pair_divergence,Clean_3d,3,0,0.0,0.0
+OR_Combo,OOF_20d,20,27,0.1125,0.0
+OR_Combo,Clean_3d,3,7,0.19444444444444445,0.0

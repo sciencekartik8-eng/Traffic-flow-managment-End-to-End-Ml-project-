@@ -1,0 +1,73 @@
+role,model,eval_regime,fault_condition,strategy,horizon,horizon_min,n_cal_oof,q_hat_halfwidth,mean_width,empirical_coverage,n_eval_origins
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Full_Test_6d,clean_canonical,n/a,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9756944444444444,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Clean_Test_3d,clean_canonical,n/a,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9861111111111112,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Full_Test_6d,clean_canonical,n/a,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9756944444444444,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Clean_Test_3d,clean_canonical,n/a,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9861111111111112,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Full_Test_6d,clean_canonical,n/a,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9826388888888888,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Clean_Test_3d,clean_canonical,n/a,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9861111111111112,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Full_Test_6d,clean_canonical,n/a,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9895833333333334,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",XGBoost_6Cam,Clean_Test_3d,clean_canonical,n/a,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9861111111111112,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Full_Test_6d,clean_canonical,n/a,target_h1,15,960,0.06985887730403273,0.13971775460806546,0.9409722222222222,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Clean_Test_3d,clean_canonical,n/a,target_h1,15,960,0.06985887730403273,0.13971775460806546,0.9513888888888888,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Full_Test_6d,clean_canonical,n/a,target_h2,30,960,0.09025167868385642,0.18050335736771284,0.9444444444444444,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Clean_Test_3d,clean_canonical,n/a,target_h2,30,960,0.09025167868385642,0.18050335736771284,0.9513888888888888,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Full_Test_6d,clean_canonical,n/a,target_h3,45,960,0.11227164406053236,0.22454328812106472,0.9340277777777778,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Clean_Test_3d,clean_canonical,n/a,target_h3,45,960,0.11227164406053236,0.22454328812106472,0.9375,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Full_Test_6d,clean_canonical,n/a,target_h4,60,960,0.12557486234836013,0.25114972469672026,0.9409722222222222,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",SARIMA,Clean_Test_3d,clean_canonical,n/a,target_h4,60,960,0.12557486234836013,0.25114972469672026,0.9305555555555556,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Full_Test_6d,clean_canonical,n/a,target_h1,15,960,0.07519564974358439,0.15039129948716878,0.9305555555555556,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Clean_Test_3d,clean_canonical,n/a,target_h1,15,960,0.07519564974358439,0.15039129948716878,0.9652777777777778,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Full_Test_6d,clean_canonical,n/a,target_h2,30,960,0.08803105641533748,0.17606211283067497,0.9444444444444444,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Clean_Test_3d,clean_canonical,n/a,target_h2,30,960,0.08803105641533748,0.17606211283067497,0.9930555555555556,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Full_Test_6d,clean_canonical,n/a,target_h3,45,960,0.10185022251354658,0.20370044502709317,0.9444444444444444,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Clean_Test_3d,clean_canonical,n/a,target_h3,45,960,0.10185022251354658,0.20370044502709317,0.9791666666666666,144
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Full_Test_6d,clean_canonical,n/a,target_h4,60,960,0.1156286797618103,0.2312573595236206,0.9409722222222222,288
+"Exploratory Split-Conformal (alpha=0.10, nominal 0.90)",LSTM_6Node_matched,Clean_Test_3d,clean_canonical,n/a,target_h4,60,960,0.1156286797618103,0.2312573595236206,0.9722222222222222,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.8888888888888888,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.8958333333333334,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.8888888888888888,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.8888888888888888,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9236111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9583333333333334,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9513888888888888,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,freeze,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9375,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.7222222222222222,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.8194444444444444,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.8402777777777778,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.8680555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9236111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9583333333333334,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9513888888888888,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,dropout,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9305555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.7083333333333334,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.7291666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.7291666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.7569444444444444,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.8055555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.8541666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.8680555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,stuck_zero,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.8819444444444444,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9097222222222222,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9236111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9166666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9166666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9097222222222222,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9236111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9166666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,drift,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9166666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9791666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9930555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9861111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9930555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9444444444444444,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9861111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9722222222222222,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,noise,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9444444444444444,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,none,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9791666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,none,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9930555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,none,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9861111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,none,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9930555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,paired_fallback,target_h1,15,960,0.07638681665011937,0.15277363330023874,0.9791666666666666,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,paired_fallback,target_h2,30,960,0.10140876041953184,0.20281752083906368,0.9930555555555556,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,paired_fallback,target_h3,45,960,0.11531156921430796,0.23062313842861593,0.9861111111111112,144
+Exploratory Split-Conformal under 3h 12:00 single_cam fault,XGBoost_6Cam,Clean_Test_3d_faulted,spike,paired_fallback,target_h4,60,960,0.12511990075756496,0.2502398015151299,0.9930555555555556,144
