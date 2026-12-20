@@ -1,3 +1,5 @@
+> **[AUDIT DISCLOSURE — READ BEFORE CITING]** The `Best Overall Model` line (`XGBoost_Exp_B_App1_App2`, `MAE = 0.0308`) and rankings below reflect the **earlier Test-selected, unequal-protocol evaluation (`eval_20261214_002821_b3e854`)**. Under the selection-clean 5-fold blocked cross-validation protocol locked prior to Test (`selection_lock.json`, `results/final_test_eval.csv`), the official headline model is **`SARIMA` (`MAE = 0.0394`, 95% day-block CI `[0.0344, 0.0455]`)**.
+
 # Reproducible Forecasting Evaluation Report (`eval_20261214_002821_b3e854`)
 
 - **Target Variable:** `Approach1_Queue` (proportioned queue density `[0, 1]`)
